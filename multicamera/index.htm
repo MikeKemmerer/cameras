@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Saint Demetrios Camera Console</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
@@ -15,6 +17,9 @@
   --button-bg: #222;
   --button-fg: #fff;
   --button-hover: #333;
+  --muted: oklch(75% 0.01 250);
+  --line: oklch(55% 0.01 250);
+  color-scheme: dark;
 }
 
 /* === GLOBAL === */
@@ -316,69 +321,150 @@ iframe {
   text-align: center;
   white-space: nowrap;
 }
+* { box-sizing: border-box; }
+body { height: auto; min-height: 100svh; overflow: auto; font-size: 16px; line-height: 1.5; }
+.panel, .module, .console-button, .console-button:hover, .console-button:active { box-shadow: none; }
+.panel, .module { border: 1px solid var(--line); border-radius: 8px; }
+button, input, a { font: inherit; }
+button, .toggle-wrapper, #drawer label { min-height: 48px; }
+button { cursor: pointer; }
+.console-button { padding: 8px 16px; border-color: var(--line); transition: background 100ms ease-out; }
+:where(button, a, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+#titlebar { display: flex; align-items: center; gap: 16px; padding: 12px 16px; text-align: left; border-bottom-width: 1px; }
+#titlebar h1 { flex: 1; margin: 0; font-size: 20px; line-height: 1.2; }
+#drawer-toggle, #galleryBtn { position: static; transform: none; font-size: 14px; }
+#top-bar { display: grid; grid-template-columns: minmax(0, 3fr) minmax(192px, 1fr); padding: 16px; gap: 24px; }
+#preview-shell { width: auto; resize: none; min-height: 0; max-height: none; overflow: visible; }
+#program-wrapper { aspect-ratio: 16 / 9; min-width: 0; background: black; }
+#programMJPEG, #programHLS { width: 100%; height: 100%; max-height: 480px; object-fit: contain; }
+#program-label { color: var(--fg); letter-spacing: normal; box-shadow: none; padding: 8px; }
+#switcher-column { width: auto; gap: 16px; }
+#switcherButtons { gap: 8px; }
+#drawer { position: static; width: auto; height: auto; padding: 16px; box-shadow: none; transition: none; }
+#drawer[hidden], .gallery-strip[hidden] { display: none; }
+#drawer label { display: flex; align-items: center; gap: 12px; margin: 0; }
+#drawer h2 { margin: 0 0 8px; font-size: 18px; }
+#drawer input, .toggle-wrapper input { display: inline-block; width: 24px; height: 24px; accent-color: var(--accent); }
+.toggle-slider { display: none; }
+.checkbox-active { color: var(--fg); text-shadow: none; }
+#camera-grid { flex: none; grid-auto-rows: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; padding: 16px; overflow: visible; }
+.module { min-width: 0; padding: 0; }
+iframe { display: block; height: 640px; background: var(--bg); }
+.gallery-strip { flex-wrap: wrap; padding: 16px; }
+.gallery-item { color: var(--fg); text-decoration: none; }
+.gallery-label { position: static !important; white-space: normal !important; font-size: 12px !important; }
+.gallery-empty, #routingStatus { color: var(--muted); font-size: 14px; white-space: normal; }
+@media (max-width: 700px) {
+  #titlebar { flex-wrap: wrap; gap: 8px; }
+  #titlebar h1 { flex-basis: 100%; order: -1; }
+  #top-bar { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 12px; }
+  #switcherButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #camera-grid { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) {
+  * { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+  button, .panel, .module { border: 1px solid ButtonText; }
+  a { color: LinkText !important; }
+  :focus-visible, [aria-pressed="true"] { outline: 3px solid Highlight; }
+}
 </style>
 </head>
 
 <body>
 
-<div id="titlebar" class="panel">
-  <div id="drawer-toggle">☰</div>
-  Saint Demetrios Camera Console
-  <button id="galleryBtn" class="console-button" onclick="toggleGallery()">&#128444; Captures</button>
-</div>
+<header id="titlebar" class="panel">
+  <button id="drawer-toggle" class="console-button" aria-expanded="false" aria-controls="drawer">Cameras</button>
+  <h1>Camera control desk</h1>
+  <button id="galleryBtn" class="console-button" onclick="toggleGallery()" aria-expanded="false" aria-controls="galleryStrip">Captures</button>
+</header>
 
+<aside id="drawer" class="panel" hidden>
+  <h2>Visible cameras</h2>
+  <div id="cameraChoices">Loading camera configuration...</div>
+  <button class="console-button" onclick="loadCameras()">Reload configuration</button>
+</aside>
+<main>
 <div id="top-bar">
 
-<div id="drawer" class="panel">
-  <h3>Active Cameras</h3>
-  <label><input type="checkbox" value="1" checked> Camera 1</label>
-  <label><input type="checkbox" value="2" checked> Camera 2</label>
-  <label><input type="checkbox" value="3" checked> Camera 3</label>
-  <label><input type="checkbox" value="4" checked> Camera 4</label>
-</div>
 
 <div id="preview-shell" class="panel">
   <div id="program-wrapper">
-    <img id="programMJPEG">
+    <img id="programMJPEG" alt="Camera 1 live preview">
     <video id="programHLS" playsinline webkit-playsinline controls muted style="display:none;"></video>
   </div>
-  <div id="program-label">PROGRAM</div>
+  <div id="program-label">Camera 1 preview</div>
 </div>
 
 <div id="switcher-column">
   <div id="switcherButtons"></div>
 
   <label class="toggle-wrapper">
-    <span class="toggle-label">Audio Preview</span>
+    <span class="toggle-label">Encoder preview (HLS)</span>
     <input type="checkbox" id="previewToggle">
     <span class="toggle-slider"></span>
   </label>
+  <button class="console-button" id="pausePreview" onclick="toggleProgramPreview()" aria-pressed="false">Pause preview</button>
+  <p id="routingStatus" role="status">Routing confirmation is not available.</p>
 </div>
 
 </div>
 
-<div class="gallery-strip" id="galleryStrip"></div>
+<div class="gallery-strip" id="galleryStrip" hidden></div>
 
 <div id="camera-grid"></div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 <script>
 /* DRAWER TOGGLE */
 document.getElementById("drawer-toggle").onclick = () => {
-  document.getElementById("drawer").classList.toggle("open");
+  const drawer = document.getElementById('drawer');
+  drawer.hidden = !drawer.hidden;
+  document.getElementById('drawer-toggle').setAttribute('aria-expanded', String(!drawer.hidden));
 };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('drawer').hidden) {
+    document.getElementById('drawer').hidden = true;
+    document.getElementById('drawer-toggle').setAttribute('aria-expanded', 'false');
+    document.getElementById('drawer-toggle').focus();
+  }
+});
+let hlsPlayer = null;
+let programPaused = false;
+function releaseHls() {
+  if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+  const video = document.getElementById('programHLS');
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+function previewError(message) {
+  document.getElementById('routingStatus').textContent = message;
+}
+function toggleProgramPreview() {
+  programPaused = !programPaused;
+  document.getElementById('pausePreview').textContent = programPaused ? 'Resume preview' : 'Pause preview';
+  document.getElementById('pausePreview').setAttribute('aria-pressed', String(programPaused));
+  if (programPaused) {
+    releaseHls();
+    document.getElementById('programMJPEG').removeAttribute('src');
+  } else if (document.getElementById('previewToggle').checked) showHLS();
+  else showMJPEG();
+}
 
 /* MJPEG / HLS SWITCHING */
 function showMJPEG() {
   const mjpeg = document.getElementById("programMJPEG");
   const hlsVideo = document.getElementById("programHLS");
 
-  hlsVideo.pause();
+  releaseHls();
   hlsVideo.style.display = "none";
 
   mjpeg.style.display = "block";
-  mjpeg.src = "/mjpeg?t=" + Date.now();
+  document.getElementById('program-label').textContent = 'Camera 1 preview (not switcher output)';
+  if (!programPaused && !document.hidden) mjpeg.src = "/mjpeg?t=" + Date.now();
 }
 
 function showHLS() {
@@ -386,21 +472,42 @@ function showHLS() {
   const hlsVideo = document.getElementById("programHLS");
 
   mjpeg.style.display = "none";
-  mjpeg.src = "";
+  mjpeg.removeAttribute('src');
+  releaseHls();
 
   hlsVideo.style.display = "block";
   hlsVideo.muted = true;
 
-  if (Hls.isSupported()) {
-    const hls = new Hls();
-    hls.loadSource("/hls/2.m3u8");
-    hls.attachMedia(hlsVideo);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => hlsVideo.play());
-  } else {
-    hlsVideo.src = "/hls/1.m3u8";
-    hlsVideo.play();
-  }
+  document.getElementById('program-label').textContent = 'Encoder preview (output not independently confirmed)';
+  if (programPaused || document.hidden) return;
+  if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+    hlsPlayer = new Hls();
+    hlsPlayer.loadSource("/hls/2.m3u8");
+    hlsPlayer.attachMedia(hlsVideo);
+    hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => hlsVideo.play().catch(() => previewError('Playback paused. Use the video Play control.')));
+    hlsPlayer.on(Hls.Events.ERROR, (_, data) => {
+      if (data.fatal) { releaseHls(); previewError('Encoder preview unavailable. Select camera preview or retry.'); }
+    });
+  } else if (hlsVideo.canPlayType('application/vnd.apple.mpegurl')) {
+    hlsVideo.src = "/hls/2.m3u8";
+    hlsVideo.play().catch(() => previewError('Use the video Play control to start playback.'));
+  } else previewError('HLS playback unavailable. Select camera preview.');
 }
+window.addEventListener('pagehide', releaseHls);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    releaseHls();
+    document.getElementById('programMJPEG').removeAttribute('src');
+  } else if (!programPaused) {
+    if (document.getElementById('previewToggle').checked) showHLS();
+    else showMJPEG();
+  }
+});
+document.getElementById('programHLS').addEventListener('error', () => {
+  releaseHls();
+  previewError('Encoder preview unavailable. Select camera preview or retry.');
+});
+document.getElementById('programMJPEG').addEventListener('error', () => previewError('Camera 1 preview unavailable. Pause and resume to retry.'));
 
 /* TOGGLE SWITCH HANDLER */
 document.getElementById("previewToggle").addEventListener("change", (e) => {
@@ -412,15 +519,53 @@ document.getElementById("previewToggle").addEventListener("change", (e) => {
 showMJPEG();
 
 /* SWITCHER CONTROL */
-function switchTo(input) {
-  fetch(`/multicamera/switcher/route?input=${input}&output=1`)
-    .catch(err => console.error("Switcher error:", err));
+async function switchTo(input, name) {
+  previewError(`Requesting ${name} on switcher output 1...`);
+  try {
+    const response = await fetch(`/multicamera/switcher/route?input=${input}&output=1`, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    previewError(`Routing request accepted for ${name}; output not independently confirmed.`);
+  } catch {
+    previewError(`Routing ${name} failed or timed out. Verify switcher output before retrying.`);
+  }
 }
 
 /* CAMERA IFRAMES */
 const drawer = document.getElementById("drawer");
 const grid = document.getElementById("camera-grid");
-const checkboxes = drawer.querySelectorAll("input[type=checkbox]");
+let checkboxes = [];
+let cameras = {};
+let rendering = false;
+async function loadCameras() {
+  const choices = document.getElementById('cameraChoices');
+  try {
+    const response = await fetch('/multicamera/config/cameras.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error();
+    const config = await response.json();
+    cameras = config.cameras || {};
+    choices.replaceChildren();
+    for (const [id, raw] of Object.entries(cameras)) {
+      if (!/^[1-9]\d?$/.test(id)) continue;
+      const entry = typeof raw === 'string' ? { ip: raw } : raw;
+      cameras[id] = entry;
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.value = id; input.id = 'camera-choice-' + id;
+      const saved = localStorage.getItem('cam' + id);
+      input.checked = saved === null ? Number(id) <= 4 : saved === 'true';
+      label.htmlFor = input.id;
+      label.append(input, document.createTextNode(entry.name || `Camera ${id}`));
+      choices.append(label);
+      input.addEventListener('change', renderIframes);
+    }
+    checkboxes = [...choices.querySelectorAll('input')];
+    if (!checkboxes.length) choices.textContent = 'No cameras configured. Add cameras to cameras.json, then reload.';
+    await renderIframes();
+  } catch {
+    choices.textContent = 'Camera configuration unavailable. Existing panels are retained; reload to retry.';
+    previewError('Could not load camera configuration. Open Cameras to retry.');
+  }
+}
 
 function updateCheckboxGlow() {
   checkboxes.forEach(cb => {
@@ -430,41 +575,63 @@ function updateCheckboxGlow() {
   });
 }
 
-function renderIframes() {
-  grid.innerHTML = "";
+async function renderIframes() {
+  if (rendering) return;
+  rendering = true;
+  checkboxes.forEach(cb => cb.disabled = true);
+  try {
+  const selected = new Set(checkboxes.filter(cb => cb.checked).map(cb => cb.value));
+  for (const wrapper of [...grid.querySelectorAll('[data-camera]')]) {
+    if (!selected.has(wrapper.dataset.camera)) {
+      try {
+        const controller = wrapper.querySelector('iframe').contentWindow;
+        if (typeof controller.stopController === 'function') await controller.stopController();
+        wrapper.remove();
+      } catch {
+        const choice = checkboxes.find(cb => cb.value === wrapper.dataset.camera);
+        if (choice) choice.checked = true;
+        previewError('Could not confirm movement stop. Camera panel retained; use Stop movement and retry.');
+      }
+    }
+  }
   const switcherBtns = document.getElementById("switcherButtons");
   switcherBtns.innerHTML = "";
   checkboxes.forEach(cb => {
     localStorage.setItem("cam" + cb.value, cb.checked);
     if (cb.checked) {
-      const wrapper = document.createElement("div");
+      let wrapper = grid.querySelector(`[data-camera="${cb.value}"]`);
+      if (!wrapper) {
+      wrapper = document.createElement("div");
       wrapper.className = "module";
+      wrapper.dataset.camera = cb.value;
       const iframe = document.createElement("iframe");
       iframe.src = `/multicamera/controller.html?cam=${cb.value}`;
+      iframe.title = `Controls for ${cameras[cb.value].name || 'Camera ' + cb.value}`;
       wrapper.appendChild(iframe);
       grid.appendChild(wrapper);
+      }
 
+      const configuredInput = cameras[cb.value].switcher_input;
+      const input = configuredInput === undefined && Number(cb.value) <= 4 ? Number(cb.value) : Number(configuredInput);
+      if (!Number.isInteger(input) || input < 1 || input > 99) return;
       const btn = document.createElement("button");
       btn.className = "console-button";
-      btn.textContent = "Send Camera " + cb.value;
-      btn.onclick = () => switchTo(Number(cb.value));
+      const name = cameras[cb.value].name || 'Camera ' + cb.value;
+      btn.textContent = `Route ${name} (input ${input})`;
+      btn.onclick = () => switchTo(input, name);
       switcherBtns.appendChild(btn);
     }
   });
+  if (!grid.children.length) {
+    previewError('No camera panels selected. Open Cameras to select one.');
+  }
+  } finally {
+    rendering = false;
+    checkboxes.forEach(cb => cb.disabled = false);
+  }
 }
 
-checkboxes.forEach(cb => {
-  const saved = localStorage.getItem("cam" + cb.value);
-  if (saved !== null) cb.checked = saved === "true";
-});
-updateCheckboxGlow();
-
-checkboxes.forEach(cb => cb.addEventListener("change", () => {
-  renderIframes();
-  updateCheckboxGlow();
-}));
-
-renderIframes();
+loadCameras();
 
 /* === CAPTURES GALLERY === */
 let galleryOpen = false;
@@ -472,6 +639,8 @@ let galleryOpen = false;
 function toggleGallery() {
   galleryOpen = !galleryOpen;
   const strip = document.getElementById('galleryStrip');
+  strip.hidden = !galleryOpen;
+  document.getElementById('galleryBtn').setAttribute('aria-expanded', String(galleryOpen));
   if (galleryOpen) {
     strip.classList.add('open');
     loadGallery();
@@ -485,7 +654,7 @@ function loadGallery() {
   strip.innerHTML = '<span class="gallery-empty">Loading&hellip;</span>';
 
   fetch('/multicamera/list-captures.php')
-    .then(r => r.json())
+    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
     .then(captures => {
       if (!captures.length) {
         strip.innerHTML = '<span class="gallery-empty">No captures yet. Use the &#128247; button in each camera panel.</span>';
@@ -493,13 +662,16 @@ function loadGallery() {
       }
       strip.innerHTML = '';
       captures.forEach(c => {
-        const item = document.createElement('div');
+        const item = document.createElement('a');
         item.className = 'gallery-item';
-        item.onclick = () => window.open(c.path, '_blank');
+        item.href = c.path;
+        item.target = '_blank';
+        item.rel = 'noopener';
 
         const img = document.createElement('img');
         img.src = c.path;
         img.loading = 'lazy';
+        img.alt = '';
 
         const label = document.createElement('div');
         label.className = 'gallery-label';

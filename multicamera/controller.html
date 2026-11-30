@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Camera Controller</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
@@ -15,6 +17,9 @@
   --button-bg: #222;
   --button-fg: #fff;
   --button-hover: #333;
+  --muted: oklch(75% 0.01 250);
+  --line: oklch(55% 0.01 250);
+  color-scheme: dark;
 }
 
 html, body {
@@ -358,9 +363,9 @@ body {
 }
 .focus-btns button:hover { background: var(--button-hover); }
 .focus-btns button.active-toggle {
-  background: #1a5a2a;
-  color: #6fcf6f;
-  border-color: #28a745;
+  background: var(--button-hover);
+  color: var(--fg);
+  border-color: var(--accent);
 }
 
 /* === SEQUENCES === */
@@ -604,27 +609,84 @@ body {
 .speed-modal-btn.primary:hover { opacity: 0.9; }
 .speed-modal-btn.secondary { background: #444; color: var(--fg); }
 .speed-modal-btn.secondary:hover { opacity: 0.85; }
+* { box-sizing: border-box; }
+html, body { height: auto; min-height: 100%; }
+body { overflow: auto; font-size: 16px; line-height: 1.5; }
+.panel, .module, .console-button, .console-button:hover, .console-button:active,
+.preset img:hover, .flash, .modal-box { box-shadow: none !important; }
+.panel, .module, .preset, .seq-card { border-radius: 8px; border-color: var(--line); }
+.preset img:hover { transform: none; }
+button, input { font: inherit; }
+button { min-height: 32px; min-width: 32px; cursor: pointer; }
+:where(button, input, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+#titlebar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; text-align: left; }
+#titlebar h1 { flex: 1; margin: 0; font-size: 18px; line-height: 1.2; }
+#settingsBtn { position: static; transform: none; padding: 8px; font-size: 14px; color: var(--fg); }
+#preview-container { width: 100%; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+#previewToggle, #captureBtn, #thumbToggle { position: static; transform: none; font-size: 14px; padding: 4px 8px; }
+#preview-inner { flex-basis: 100%; height: auto; max-height: 32svh; aspect-ratio: 16 / 9; transition: none; }
+.hide-preview #preview-inner { display: none; }
+#previewStatus, #cameraStatus { margin: 0; padding: 8px 12px; font-size: 14px; color: var(--muted); overflow-wrap: break-word; }
+#tabBar { flex-wrap: wrap; padding: 4px 8px; border-bottom-width: 1px; gap: 8px; }
+.tab-btn, #globalStopBtn { padding: 4px 8px; font-size: 14px; }
+.tab-btn { color: var(--muted); }
+.tab-panel { flex: none; overflow: visible; }
+[hidden] { display: none !important; }
+.speed-ctrl { font-size: 14px; margin: 0; flex-wrap: wrap; }
+input[type="range"] { min-height: 32px; outline: revert; }
+.speed-ctrl input[type="range"] { width: 96px; height: 32px; }
+.slider-row input[type="range"] { height: 32px; }
+#presetGrid { padding: 12px; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)) !important; }
+.preset { min-width: 0; padding: 4px; }
+.preset button { display: block; text-align: left; padding: 8px; border: none; background: transparent; }
+.preset img { display: block; aspect-ratio: 16 / 9; object-fit: contain; }
+.preset-label { display: block; font-size: 14px; margin-top: 4px; }
+.seq-mode-btns { flex-wrap: wrap; gap: 8px; }
+.seq-mode-btn, .seq-next-btn, .seq-advance-btn, .focus-btns button { font-size: 14px; padding: 8px; }
+.seq-card-meta, .seq-card-steps, .seq-countdown, .seq-status-name, .seq-status-badge, .seq-step-pip { font-size: 14px; }
+.seq-card-meta, .seq-card-steps { color: var(--muted); }
+.seq-step-pip { border: 1px solid var(--line); min-height: 32px; }
+.settings-dropdown { left: 8px; right: 8px; min-width: 0; padding: 12px; }
+.settings-group-label, .settings-seg button, .settings-action-btn { font-size: 14px; color: var(--fg); }
+.settings-seg { flex-wrap: wrap; }
+.direction-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 280px); }
+.direction-pad button { padding: 8px; border: 1px solid var(--line); background: var(--button-bg); color: var(--fg); }
+.modal-overlay { position: fixed; inset: 0; margin: auto; width: min(90%, 480px); max-height: 90svh; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+.modal-overlay[open] { display: block; }
+.modal-overlay::backdrop { background: rgb(0 0 0 / .7); }
+.modal-box { width: auto; max-width: none; max-height: none; padding: 16px; }
+.modal-box h3 { font-size: 18px; }
+.modal-box table, .speed-modal p, .speed-modal-btn { font-size: 14px; }
+.modal-close, .speed-modal-btn.primary { color: black; }
+.modal-box th { text-align: left; padding: 4px; }
+@media (pointer: coarse) { button, input[type="range"] { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) {
+  * { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+  button, .panel { border: 1px solid ButtonText; }
+  :focus-visible, [aria-selected="true"], [aria-pressed="true"] { outline: 3px solid Highlight; }
+}
 </style>
 </head>
 
 <body>
 
 <!-- TITLE BAR WITH SETTINGS -->
-<div id="titlebar" class="panel settings-wrap">
-  Camera <span id="camLabel"></span>
-  <button id="settingsBtn" onclick="toggleSettings()">&#9881;</button>
+<header id="titlebar" class="panel settings-wrap">
+  <h1><span id="camLabel">Camera</span></h1>
+  <button id="settingsBtn" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsDropdown">Settings</button>
   <div class="settings-dropdown" id="settingsDropdown">
     <div id="panasonicSettings">
       <div class="settings-group">
         <span class="settings-group-label">Day / Night</span>
         <div class="settings-seg" id="dayNightSeg">
-          <button class="active" onclick="setDayNight('day')">Day</button>
+          <button onclick="setDayNight('day')">Day</button>
           <button onclick="setDayNight('night')">Night</button>
           <button onclick="setDayNight('auto')">Auto</button>
         </div>
         <div class="settings-seg" id="dayNightLevelSeg" style="display:none; margin-top:4px;">
           <button onclick="setDayNightLevel(0)">Low</button>
-          <button class="active" onclick="setDayNightLevel(1)">Med</button>
+          <button onclick="setDayNightLevel(1)">Med</button>
           <button onclick="setDayNightLevel(2)">High</button>
         </div>
       </div>
@@ -642,40 +704,44 @@ body {
       </div>
     </div>
   </div>
-</div>
+</header>
+<main>
+<p id="cameraStatus" role="status">Loading camera configuration...</p>
 
 <!-- PREVIEW WITH TOGGLES -->
 <div id="preview-container" class="panel">
-  <button id="previewToggle" class="console-button" onclick="togglePreview()">Preview Off</button>
-  <button id="captureBtn" class="console-button" onclick="captureStill()">&#128247;</button>
-  <button id="thumbToggle" class="console-button" onclick="toggleThumbs()">Thumbs Off</button>
+  <button id="previewToggle" class="console-button" onclick="togglePreview()" aria-pressed="false">Pause preview</button>
+  <button id="captureBtn" class="console-button" onclick="captureStill()">Capture</button>
+  <button id="thumbToggle" class="console-button" onclick="toggleThumbs()" aria-pressed="false">Hide thumbnails</button>
 
   <div id="preview-inner">
     <img id="preview" src="" alt="Preview">
   </div>
+  <p id="previewStatus">Preview connecting...</p>
 </div>
 
 <!-- TAB BAR -->
 <div id="tabBar">
-  <button class="tab-btn active" onclick="switchTab('presets')">Presets</button>
-  <button class="tab-btn" onclick="switchTab('ptz')">PTZ</button>
-  <button class="tab-btn" onclick="switchTab('seq')">Seq</button>
-  <button id="globalStopBtn" onclick="stopSequence()">&#9632; Stop</button>
+  <div role="tablist" aria-label="Camera controls">
+  <button id="tab-presets" role="tab" aria-selected="true" aria-controls="presetPanel" class="tab-btn active" onclick="switchTab('presets')">Presets</button>
+  <button id="tab-ptz" role="tab" aria-selected="false" aria-controls="ptzPanel" tabindex="-1" class="tab-btn" onclick="switchTab('ptz')">Movement</button>
+  <button id="tab-seq" role="tab" aria-selected="false" aria-controls="seqPanel" tabindex="-1" class="tab-btn" onclick="switchTab('seq')">Sequences</button>
+  </div>
+  <button id="globalStopBtn" onclick="stopSequence()">Stop sequence</button>
   <div class="tab-spacer"></div>
   <div class="speed-ctrl" id="speedCtrl">
-    <span>S</span>
-    <input type="range" id="speedRange" min="0" max="5" step="1" value="2" oninput="onSpeedChange(this.value)">
-    <span>F</span>
+    <label for="speedRange">Recall speed</label>
+    <input type="range" id="speedRange" min="0" max="5" step="1" value="2" aria-valuetext="Medium" oninput="onSpeedChange(this.value)">
   </div>
 </div>
 
 <!-- PRESETS TAB -->
-<div id="presetPanel" class="tab-panel active">
+<div id="presetPanel" role="tabpanel" aria-labelledby="tab-presets" class="tab-panel active">
   <div id="presetGrid"></div>
 </div>
 
 <!-- PTZ TAB -->
-<div id="ptzPanel" class="tab-panel">
+<div id="ptzPanel" role="tabpanel" aria-labelledby="tab-ptz" class="tab-panel">
   <div class="ptz-section">
     <div class="joystick-wrap">
       <div class="joystick" id="joystick">
@@ -684,29 +750,40 @@ body {
         <div class="joystick-knob" id="joystickKnob"></div>
       </div>
     </div>
+      <div class="direction-pad">
+        <button data-pan="-0.5" data-tilt="0.5">Up left</button>
+        <button data-pan="0" data-tilt="0.5">Up</button>
+        <button data-pan="0.5" data-tilt="0.5">Up right</button>
+        <button data-pan="-0.5" data-tilt="0">Left</button>
+        <button onclick="stopSequence();stopAllMovement(true).catch(reportError)">Stop movement</button>
+        <button data-pan="0.5" data-tilt="0">Right</button>
+        <button data-pan="-0.5" data-tilt="-0.5">Down left</button>
+        <button data-pan="0" data-tilt="-0.5">Down</button>
+        <button data-pan="0.5" data-tilt="-0.5">Down right</button>
+      </div>
     <div class="slider-section">
       <div class="slider-row">
-        <span>W</span>
+        <label for="zoomSlider">Zoom</label>
         <input type="range" id="zoomSlider" min="-49" max="49" value="0"
                oninput="onZoomDrag(this.value)" onchange="onZoomRelease()">
-        <span>T</span>
+        <span>Wide / tele</span>
       </div>
       <div class="slider-row" id="focusRow">
-        <span>N</span>
+        <label for="focusSlider">Focus</label>
         <input type="range" id="focusSlider" min="-49" max="49" value="0"
                oninput="onFocusDrag(this.value)" onchange="onFocusRelease()">
-        <span>F</span>
+        <span>Near / far</span>
       </div>
       <div class="focus-btns" id="focusBtns">
-        <button id="afBtn" onclick="toggleAutoFocus()">AF: ?</button>
-        <button onclick="triggerOTAF()">OTAF</button>
+        <button id="afBtn" onclick="toggleAutoFocus()">Autofocus: unknown</button>
+        <button onclick="triggerOTAF()">Focus once</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- SEQUENCES TAB -->
-<div id="seqPanel" class="tab-panel">
+<div id="seqPanel" role="tabpanel" aria-labelledby="tab-seq" class="tab-panel">
   <div class="seq-panel-content">
     <div class="seq-status" id="seqStatus">
       <div class="seq-status-header">
@@ -723,24 +800,26 @@ body {
     <div class="seq-grid" id="seqGrid"></div>
   </div>
 </div>
+</main>
 
 <!-- CAMERA INFO MODAL -->
-<div class="modal-overlay" id="camInfoOverlay" onclick="if(event.target===this)closeCamInfo()">
+<dialog class="modal-overlay" id="camInfoOverlay" aria-labelledby="camInfoTitle">
   <div class="modal-box">
-    <h3>Camera Info</h3>
+    <h3 id="camInfoTitle">Camera information</h3>
     <div id="camInfoBody">Loading...</div>
     <button class="modal-close" onclick="closeCamInfo()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- SPEED MISMATCH MODAL -->
-<div class="modal-overlay" id="speedModalOverlay" onclick="if(event.target===this)closeSpeedModal()">
+<dialog class="modal-overlay" id="speedModalOverlay" aria-labelledby="speedModalTitle">
   <div class="modal-box speed-modal">
     <h3 id="speedModalTitle"></h3>
     <p id="speedModalMsg"></p>
     <div class="speed-modal-btns" id="speedModalBtns"></div>
+    <button class="modal-close" onclick="closeSpeedModal()">Cancel</button>
   </div>
-</div>
+</dialog>
 
 <script>
 /* Read GET parameters */
@@ -760,11 +839,123 @@ let CAMERAS = {};
 let CAM_TYPE = 'panasonic';
 let CAM_IP = '';
 let snapshotTimer = null;
+let snapshotRequest = null;
+let lastSnapshot = 0;
+let snapshotFailures = 0;
+let movementActive = false;
+let movementQueue = Promise.resolve();
+let movementGeneration = 0;
+let pendingMovement = null;
+let movementSending = false;
+function reportStatus(message) {
+  document.getElementById('cameraStatus').textContent = message;
+}
+function reportError(error) {
+  reportStatus(error.message || 'Request failed. Verify camera state before retrying.');
+}
+async function cameraRequest(url, options = {}) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Camera request failed (HTTP ${response.status}). Verify state before retrying.`);
+  if (url.includes('onvif-proxy.php')) {
+    const data = await response.json();
+    if (!data.ok) throw new Error(data.error || 'Camera request was rejected.');
+    return data;
+  }
+  return response;
+}
+function queueMovement(task) {
+  const result = movementQueue.catch(() => {}).then(task);
+  movementQueue = result;
+  return result;
+}
+function moveCamera(pan, tilt, zoom = 0, focus = null) {
+  stopSequence();
+  movementActive = true;
+  pendingMovement = { pan, tilt, zoom, focus };
+  if (movementSending) return;
+  movementSending = true;
+  const generation = movementGeneration;
+  queueMovement(async () => {
+    while (pendingMovement && generation === movementGeneration) {
+      const next = pendingMovement;
+      pendingMovement = null;
+      if (CAM_TYPE === 'onvif') {
+        await cameraRequest('/multicamera/onvif-proxy.php', {
+          method: 'POST', body: new URLSearchParams({ action: 'move', cam, pan: next.pan, tilt: next.tilt, zoom: next.zoom })
+        });
+      } else if (next.focus !== null) await ptzCmd('F' + String(50 + next.focus).padStart(2, '0'));
+      else if (next.zoom) await ptzCmd('Z' + String(Math.round(50 + next.zoom * 49)).padStart(2, '0'));
+      else await ptzCmd('PTS' + String(Math.round(50 + next.pan * 49)).padStart(2, '0') + String(Math.round(50 + next.tilt * 49)).padStart(2, '0'));
+    }
+  }).catch(error => {
+    return stopAllMovement(true).then(() => reportError(error), reportError);
+  }).finally(() => {
+    movementSending = false;
+    if (pendingMovement) {
+      const next = pendingMovement;
+      moveCamera(next.pan, next.tilt, next.zoom, next.focus);
+    }
+  });
+}
+function stopAllMovement(force = false) {
+  movementGeneration++;
+  pendingMovement = null;
+  document.getElementById('zoomSlider').value = 0;
+  document.getElementById('focusSlider').value = 0;
+  const knob = document.getElementById('joystickKnob');
+  knob.style.left = '50%'; knob.style.top = '50%';
+  if (!movementActive && !force) return Promise.resolve();
+  movementActive = true;
+  return queueMovement(async () => {
+    if (CAM_TYPE === 'onvif') await cameraRequest('/multicamera/onvif-proxy.php', {
+      method: 'POST', body: new URLSearchParams({ action: 'stop', cam })
+    });
+    else {
+      const results = await Promise.allSettled(['PTS5050', 'Z50', 'F50'].map(ptzCmd));
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed) throw failed.reason;
+    }
+    if (!pendingMovement) movementActive = false;
+    reportStatus('Stop request accepted. Verify camera is stationary.');
+  });
+}
+async function stopController() {
+  const sequenceWasActive = !!activeSeq;
+  stopSequence();
+  await stopAllMovement(sequenceWasActive);
+  stopPreview();
+}
+function stopOnInterruption() {
+  const sequenceWasActive = !!activeSeq;
+  stopSequence();
+  stopAllMovement(sequenceWasActive).catch(reportError);
+}
+window.addEventListener('blur', stopOnInterruption);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopOnInterruption(); stopPreview(); }
+  else if (showPreview) startPreview();
+});
+window.addEventListener('pagehide', () => {
+  const needsStop = movementActive || !!activeSeq;
+  stopSequence(); stopPreview();
+  if (!needsStop) return;
+  const url = CAM_TYPE === 'onvif' ? '/multicamera/onvif-proxy.php' : `/multicamera/cam/${CAM_IP}/ptz?cmd=%23PTS5050&res=1`;
+  const body = CAM_TYPE === 'onvif' ? new URLSearchParams({ action: 'stop', cam }) : undefined;
+  fetch(url, { method: body ? 'POST' : 'GET', body, keepalive: true }).catch(() => {});
+  if (CAM_TYPE !== 'onvif') {
+    for (const cmd of ['Z50', 'F50']) fetch(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23${cmd}&res=1`, { keepalive: true }).catch(() => {});
+  }
+});
 
 /* Sequence state */
 let sequences = [];
 let activeSeq = null;
 let countdownTimer = null;
+let sequenceGeneration = 0;
+function stepSeconds(step) {
+  const seconds = Number(step.delay);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 5;
+}
 
 /* Speed steps (Panasonic preset recall speed) */
 const speedSteps = [
@@ -778,11 +969,11 @@ const speedSteps = [
 let currentSpeedIdx = 2;
 
 /* Auto focus state */
-let autoFocusOn = false;
+let autoFocusOn = null;
 
 /* ===== CONFIG LOADING ===== */
-fetch("/multicamera/config/cameras.json")
-  .then(r => r.json())
+fetch("/multicamera/config/cameras.json", { signal: AbortSignal.timeout(10000) })
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
   .then(cfg => {
     const raw = cfg.cameras || {};
     for (const [k, v] of Object.entries(raw)) {
@@ -790,17 +981,20 @@ fetch("/multicamera/config/cameras.json")
     }
     initController();
   })
-  .catch(err => console.error("Failed to load cameras.json:", err));
+  .catch(() => {
+    reportStatus('Camera configuration unavailable. Reload this panel to retry.');
+    for (const button of document.querySelectorAll('main button, main input')) button.disabled = true;
+  });
 
 /* ===== HELPERS ===== */
 function ptzCmd(cmd) {
-  if (CAM_TYPE === 'onvif') return;
-  fetch(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23${cmd}&res=1`).catch(() => {});
+  if (CAM_TYPE === 'onvif') return Promise.resolve();
+  return cameraRequest(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23${cmd}&res=1`);
 }
 
 function camCmd(cmd) {
-  if (CAM_TYPE === 'onvif') return;
-  fetch(`/multicamera/cam/${CAM_IP}/cam?cmd=${encodeURIComponent(cmd)}&res=1`).catch(() => {});
+  if (CAM_TYPE === 'onvif') return Promise.resolve();
+  return cameraRequest(`/multicamera/cam/${CAM_IP}/cam?cmd=${encodeURIComponent(cmd)}&res=1`);
 }
 
 /* ===== INIT ===== */
@@ -808,14 +1002,17 @@ function initController() {
   const camCfg = CAMERAS[cam] || {};
   CAM_IP = ipParam || camCfg.ip;
   CAM_TYPE = camCfg.type || 'panasonic';
+  if (!CAM_IP || !CAMERAS[cam]) throw new Error('Camera not configured');
 
   document.getElementById("camLabel").textContent = camCfg.name || cam;
+  document.title = `${camCfg.name || 'Camera ' + cam} controls`;
+  document.getElementById('preview').alt = `${camCfg.name || 'Camera ' + cam} live preview`;
+  reportStatus('Ready. Camera settings are unknown until queried or requested.');
   updateStreamModeUI();
 
   /* Preview stream */
   if (CAM_TYPE === 'onvif') {
-    refreshOnvifSnapshot();
-    snapshotTimer = setInterval(refreshOnvifSnapshot, 500);
+    startPreview();
   } else {
     applyStreamMode();
   }
@@ -830,6 +1027,7 @@ function initController() {
     if (fr) fr.style.display = 'none';
     const fb = document.getElementById('focusBtns');
     if (fb) fb.style.display = 'none';
+    document.getElementById('streamModeSeg').parentElement.hidden = true;
   }
 
   /* Load presets + sequences from config */
@@ -841,40 +1039,38 @@ function initController() {
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         renderPresets(data.presets || []);
-        if (data.sequences) {
-          sequences = data.sequences;
-          renderSequences();
-        }
+        sequences = data.sequences || [];
+        renderSequences();
       })
       .catch(err => {
-        console.warn("Config load failed:", err);
-        loadOnvifPresets();
+        reportStatus('Preset configuration unavailable. Reload this panel to retry.');
+        if (CAM_TYPE === 'onvif') loadOnvifPresets();
       });
   } else {
     loadOnvifPresets();
+    renderSequences();
   }
 
   /* Init speed */
   if (CAM_TYPE !== 'onvif') {
-    ptzCmd('UPVS' + speedSteps[currentSpeedIdx].value);
+    document.getElementById('speedRange').setAttribute('aria-valuetext', speedSteps[currentSpeedIdx].label);
   }
 
   /* Query auto focus state */
   if (CAM_TYPE !== 'onvif') {
     fetch(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23D1&res=1`)
-      .then(r => r.text())
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(t => {
-        autoFocusOn = t.includes('d11');
+        autoFocusOn = t.includes('d11') ? true : t.includes('d10') ? false : null;
         updateAFButton();
       })
-      .catch(() => {});
+      .catch(() => { document.getElementById('afBtn').textContent = 'Autofocus: unknown'; });
   }
 }
 
 function loadOnvifPresets() {
   if (CAM_TYPE !== 'onvif') return;
-  fetch(`/multicamera/onvif-proxy.php?action=getPresets&cam=${cam}`)
-    .then(r => r.json())
+  cameraRequest(`/multicamera/onvif-proxy.php?action=getPresets&cam=${cam}`)
     .then(data => {
       if (data.ok && data.presets) {
         const mapped = data.presets.map((p, i) => ({
@@ -886,43 +1082,74 @@ function loadOnvifPresets() {
         renderPresets(mapped);
       }
     })
-    .catch(err => console.error("ONVIF preset discovery failed:", err));
+    .catch(() => reportStatus('Could not discover presets. Reload this panel to retry.'));
 }
 
 /* ===== PRESETS ===== */
 function renderPresets(presets) {
   const grid = document.getElementById("presetGrid");
   grid.innerHTML = '';
+  if (!presets.length) grid.textContent = 'No presets configured. Add presets to this camera configuration, then reload.';
   presets.forEach(p => {
     const div = document.createElement("div");
     div.className = "preset module";
 
-    if (CAM_TYPE === 'onvif') {
-      const token = p.token || p.number;
-      div.innerHTML = `
-        <img src="/multicamera/thumbnails/${cam}/${p.image}"
-             onclick="recallPreset('${token}')">
-        <button class='console-button' data-token="${token}" onclick="recallPreset('${token}')">
-          ${p.number}: ${p.label}
-        </button>
-      `;
-    } else {
-      div.innerHTML = `
-        <img src="/multicamera/thumbnails/${cam}/${p.image}"
-             onclick="recallPreset(${p.number})">
-        <button class='console-button' onclick="recallPreset(${p.number})">
-          ${p.number}: ${p.label}
-        </button>
-      `;
-    }
+    const button = document.createElement('button');
+    button.className = 'console-button';
+    button.onclick = () => recallPreset(CAM_TYPE === 'onvif' ? (p.token ?? p.number) : p.number, button);
+    const image = document.createElement('img');
+    image.src = `/multicamera/thumbnails/${cam}/${p.image}`;
+    image.alt = '';
+    image.addEventListener('error', () => image.hidden = true);
+    const label = document.createElement('span');
+    label.className = 'preset-label'; label.textContent = `${p.number}: ${p.label}`;
+    button.append(image, label); div.append(button);
     grid.appendChild(div);
   });
 }
 
 /* ===== ONVIF SNAPSHOT POLLING ===== */
-function refreshOnvifSnapshot() {
-  const img = document.getElementById("preview");
-  img.src = `/multicamera/onvif-proxy.php?action=snapshot&cam=${cam}&t=${Date.now()}`;
+async function refreshOnvifSnapshot() {
+  if (!showPreview || document.hidden || snapshotRequest) return;
+  const request = new AbortController();
+  snapshotRequest = request;
+  const timeout = setTimeout(() => request.abort(), 10000);
+  try {
+    const response = await fetch(`/multicamera/onvif-proxy.php?action=snapshot&cam=${cam}&t=${Date.now()}`, { signal: request.signal });
+    if (!response.ok) throw new Error();
+    const blob = await response.blob();
+    if (!blob.type.startsWith('image/')) throw new Error();
+    if (request.signal.aborted) return;
+    const img = document.getElementById('preview');
+    const previous = img.src;
+    img.src = URL.createObjectURL(blob);
+    if (previous.startsWith('blob:')) URL.revokeObjectURL(previous);
+    lastSnapshot = Date.now(); snapshotFailures = 0;
+    document.getElementById('previewStatus').textContent = `Snapshot updated ${new Date(lastSnapshot).toLocaleTimeString()}`;
+  } catch {
+    if (!request.signal.aborted || showPreview) {
+      snapshotFailures++;
+      document.getElementById('previewStatus').textContent = lastSnapshot
+        ? `Preview stale since ${new Date(lastSnapshot).toLocaleTimeString()}. Retrying; pause and resume to reconnect.`
+        : 'Snapshot unavailable. Retrying; pause and resume to reconnect.';
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (snapshotRequest === request) snapshotRequest = null;
+    if (showPreview && !document.hidden) snapshotTimer = setTimeout(refreshOnvifSnapshot, Math.min(10000, 500 * (2 ** snapshotFailures)));
+  }
+}
+function stopPreview() {
+  clearTimeout(snapshotTimer); snapshotTimer = null;
+  if (snapshotRequest) snapshotRequest.abort();
+  const img = document.getElementById('preview');
+  if (CAM_TYPE !== 'onvif') img.removeAttribute('src');
+  document.getElementById('previewStatus').textContent = lastSnapshot
+    ? `Preview paused; last snapshot ${new Date(lastSnapshot).toLocaleTimeString()}` : 'Preview paused';
+}
+function startPreview() {
+  if (CAM_TYPE === 'onvif') refreshOnvifSnapshot();
+  else applyStreamMode();
 }
 
 /* ===== PREVIEW TOGGLE ===== */
@@ -932,17 +1159,9 @@ function togglePreview() {
   showPreview = !showPreview;
   document.body.classList.toggle("hide-preview", !showPreview);
   document.getElementById("previewToggle").textContent =
-    showPreview ? "Preview Off" : "Preview On";
-
-  if (CAM_TYPE === 'onvif') {
-    if (showPreview && !snapshotTimer) {
-      refreshOnvifSnapshot();
-      snapshotTimer = setInterval(refreshOnvifSnapshot, 500);
-    } else if (!showPreview && snapshotTimer) {
-      clearInterval(snapshotTimer);
-      snapshotTimer = null;
-    }
-  }
+    showPreview ? "Pause preview" : "Resume preview";
+  document.getElementById('previewToggle').setAttribute('aria-pressed', String(!showPreview));
+  if (showPreview) startPreview(); else stopPreview();
 }
 
 /* ===== THUMBNAIL TOGGLE ===== */
@@ -952,7 +1171,8 @@ function toggleThumbs() {
   showThumbs = !showThumbs;
   document.body.classList.toggle("no-thumbs", !showThumbs);
   document.getElementById("thumbToggle").textContent =
-    showThumbs ? "Thumbs Off" : "Thumbs On";
+    showThumbs ? "Hide thumbnails" : "Show thumbnails";
+  document.getElementById('thumbToggle').setAttribute('aria-pressed', String(!showThumbs));
 }
 
 /* ===== ADAPTIVE PRESET GRID ===== */
@@ -979,42 +1199,44 @@ function captureStill() {
   btn.disabled = true;
 
   const body = new URLSearchParams({ cam: cam, ip: CAM_IP, type: CAM_TYPE });
-  fetch('/multicamera/capture-image.php', { method: 'POST', body: body })
+  fetch('/multicamera/capture-image.php', { method: 'POST', body: body, signal: AbortSignal.timeout(15000) })
     .then(r => r.json())
     .then(data => {
       if (data.ok) {
-        btn.innerHTML = '&#10003; ' + data.filename;
+        reportStatus(`Capture saved: ${data.filename}`);
+        btn.textContent = 'Capture';
         setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 3000);
       } else {
-        btn.innerHTML = '&#10007;';
-        console.error('Capture failed:', data.error);
+        btn.textContent = 'Capture';
+        reportStatus('Capture failed: ' + (data.error || 'Unknown server error') + '. Retry Capture.');
         setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
       }
     })
     .catch(err => {
-      btn.innerHTML = '&#10007;';
-      console.error('Capture failed:', err);
+      btn.textContent = 'Capture';
+      reportStatus('Capture failed or timed out. Verify the gallery before retrying.');
       setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
     });
 }
 
 /* ===== PRESET RECALL ===== */
-function recallPreset(numOrToken) {
+async function recallPreset(numOrToken, button) {
   stopSequence();
+  if (button) button.disabled = true;
+  try {
+  await stopAllMovement();
   if (CAM_TYPE === 'onvif') {
     const body = new URLSearchParams({ action: 'gotoPreset', cam: cam, preset: numOrToken });
-    fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).then(r => {
-      if (!r.ok) throw new Error(r.status);
-      flashButton(`button[data-token="${numOrToken}"]`);
-    }).catch(err => console.error("ONVIF preset error:", err));
+    await cameraRequest('/multicamera/onvif-proxy.php', { method: 'POST', body });
   } else {
     const index = numOrToken - 1;
     const cmd = index.toString().padStart(2, "0");
-    fetch(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23R${cmd}&res=1`).then(r => {
-      if (!r.ok) throw new Error(r.status);
-      flashButton(`button[onclick="recallPreset(${numOrToken})"]`);
-    }).catch(err => console.error("Preset error:", err));
+    await ptzCmd('UPVS' + speedSteps[currentSpeedIdx].value);
+    await ptzCmd('R' + cmd);
   }
+  reportStatus('Preset request accepted. Verify framing in the preview.');
+  } catch (error) { reportError(error); }
+  finally { if (button) button.disabled = false; }
 }
 
 function flashButton(selector) {
@@ -1032,49 +1254,80 @@ function switchTab(tab) {
   document.getElementById(panelMap[tab]).classList.add('active');
   const idx = { presets: 0, ptz: 1, seq: 2 }[tab];
   document.querySelectorAll('#tabBar .tab-btn')[idx].classList.add('active');
+  document.querySelectorAll('#tabBar .tab-btn').forEach((button, i) => {
+    button.setAttribute('aria-selected', String(i === idx)); button.tabIndex = i === idx ? 0 : -1;
+  });
+  if (tab !== 'ptz') stopAllMovement().catch(reportError);
 }
+document.getElementById('tabBar').addEventListener('keydown', event => {
+  const tabs = [...document.querySelectorAll('#tabBar .tab-btn')];
+  const index = tabs.indexOf(event.target);
+  if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index + (event.key === 'ArrowRight' ? 1 : -1) + 3) % 3;
+  tabs[next].click(); tabs[next].focus();
+});
 
 /* ===== SETTINGS DROPDOWN ===== */
 function toggleSettings() {
   document.getElementById('settingsDropdown').classList.toggle('open');
+  document.getElementById('settingsBtn').setAttribute('aria-expanded', String(document.getElementById('settingsDropdown').classList.contains('open')));
 }
 document.addEventListener('click', e => {
   const titlebar = document.getElementById('titlebar');
   if (titlebar && !titlebar.contains(e.target)) {
     document.getElementById('settingsDropdown').classList.remove('open');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('settingsDropdown').classList.contains('open')) {
+    toggleSettings(); document.getElementById('settingsBtn').focus();
   }
 });
 
 /* ===== STREAM SOURCE TOGGLE ===== */
 function getStreamMode() {
-  return localStorage.getItem('streamMode') || 'proxy';
+  return localStorage.getItem('multicamera-streamMode-' + cam) || 'proxy';
 }
 
 function setStreamMode(mode) {
-  localStorage.setItem('streamMode', mode);
-  applyStreamMode();
+  if (CAM_TYPE === 'onvif') return;
+  localStorage.setItem('multicamera-streamMode-' + cam, mode);
+  if (showPreview) applyStreamMode();
   updateStreamModeUI();
 }
 
 function applyStreamMode() {
+  if (CAM_TYPE === 'onvif' || !showPreview || document.hidden) return;
   const preview = document.getElementById("preview");
   if (getStreamMode() === 'direct') {
     preview.src = `http://${CAM_IP}/cgi-bin/mjpeg?resolution=640x360&framerate=15&quality=1`;
   } else {
     preview.src = `/multicamera/cam/${CAM_IP}/mjpeg?resolution=640x360&framerate=15&quality=1`;
   }
+  document.getElementById('previewStatus').textContent = 'Live preview connecting (continuous stream; freshness not independently confirmed)';
 }
+document.getElementById('preview').addEventListener('load', () => {
+  if (CAM_TYPE !== 'onvif') document.getElementById('previewStatus').textContent = 'Camera stream connected; motion freshness not independently confirmed';
+});
+document.getElementById('preview').addEventListener('error', () => {
+  document.getElementById('previewStatus').textContent = 'Preview unavailable. Check stream source, then pause and resume to retry.';
+});
 
 function updateStreamModeUI() {
   const mode = getStreamMode();
   document.getElementById('streamProxyBtn').classList.toggle('active', mode === 'proxy');
   document.getElementById('streamDirectBtn').classList.toggle('active', mode === 'direct');
+  document.getElementById('streamProxyBtn').setAttribute('aria-pressed', String(mode === 'proxy'));
+  document.getElementById('streamDirectBtn').setAttribute('aria-pressed', String(mode === 'direct'));
 }
 
 /* ===== SPEED SLIDER ===== */
 function onSpeedChange(idx) {
   currentSpeedIdx = Number(idx);
-  ptzCmd('UPVS' + speedSteps[currentSpeedIdx].value);
+  document.getElementById('speedRange').setAttribute('aria-valuetext', speedSteps[currentSpeedIdx].label);
+  ptzCmd('UPVS' + speedSteps[currentSpeedIdx].value).then(() => reportStatus('Recall speed request accepted.')).catch(reportError);
 }
 
 /* ===== PTZ JOYSTICK ===== */
@@ -1093,145 +1346,160 @@ function onSpeedChange(idx) {
   }
 
   function sendPT(pos) {
-    const pan = Math.round(pos.x * 98) + 1;
-    const tilt = Math.round((1 - pos.y) * 98) + 1;
-
-    if (CAM_TYPE === 'onvif') {
-      const panVel = (pos.x - 0.5) * 2;
-      const tiltVel = (0.5 - pos.y) * 2;
-      const body = new URLSearchParams({
-        action: 'move', cam: cam,
-        pan: panVel.toFixed(2), tilt: tiltVel.toFixed(2), zoom: '0'
-      });
-      fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).catch(() => {});
-    } else {
-      const pp = pan.toString().padStart(2, '0');
-      const tt = tilt.toString().padStart(2, '0');
-      ptzCmd(`PTS${pp}${tt}`);
-    }
+    moveCamera((pos.x - 0.5) * 2, (0.5 - pos.y) * 2);
 
     knob.style.left = (pos.x * 100) + '%';
     knob.style.top = (pos.y * 100) + '%';
   }
 
   function stopPT() {
-    if (CAM_TYPE === 'onvif') {
-      const body = new URLSearchParams({ action: 'stop', cam: cam });
-      fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).catch(() => {});
-    } else {
-      ptzCmd('PTS5050');
-    }
+    stopAllMovement().catch(reportError);
     knob.style.left = '50%';
     knob.style.top = '50%';
   }
 
-  pad.addEventListener('mousedown', e => { dragging = true; sendPT(getPos(e)); e.preventDefault(); });
-  pad.addEventListener('touchstart', e => { dragging = true; sendPT(getPos(e)); e.preventDefault(); }, { passive: false });
-  document.addEventListener('mousemove', e => { if (dragging) sendPT(getPos(e)); });
-  document.addEventListener('touchmove', e => { if (dragging) sendPT(getPos(e)); }, { passive: false });
-  document.addEventListener('mouseup', () => { if (dragging) { dragging = false; stopPT(); } });
-  document.addEventListener('touchend', () => { if (dragging) { dragging = false; stopPT(); } });
+  pad.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    dragging = true; pad.setPointerCapture(e.pointerId); sendPT(getPos(e)); e.preventDefault();
+  });
+  pad.addEventListener('pointermove', e => { if (dragging) sendPT(getPos(e)); });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(event, () => {
+    if (dragging) { dragging = false; stopPT(); }
+  });
+  window.addEventListener('blur', () => { dragging = false; });
 })();
-
-/* ===== ZOOM SLIDER ===== */
-function onZoomDrag(val) {
-  val = Number(val);
-  if (CAM_TYPE === 'onvif') {
-    const zoomVel = val / 49;
-    const body = new URLSearchParams({
-      action: 'move', cam: cam, pan: '0', tilt: '0', zoom: zoomVel.toFixed(2)
-    });
-    fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).catch(() => {});
-  } else {
-    const speed = 50 + val;
-    const ss = speed.toString().padStart(2, '0');
-    ptzCmd('Z' + ss);
+document.querySelectorAll('[data-pan]').forEach(button => {
+  const start = () => moveCamera(Number(button.dataset.pan), Number(button.dataset.tilt));
+  button.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    button.setPointerCapture(e.pointerId); start();
+  });
+  button.addEventListener('keydown', e => {
+    if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) start(); }
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) button.addEventListener(event, () => stopAllMovement().catch(reportError));
+  button.addEventListener('keyup', e => { if ([' ', 'Enter'].includes(e.key)) stopAllMovement().catch(reportError); });
+});
+for (const id of ['zoomSlider', 'focusSlider']) {
+  const input = document.getElementById(id);
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) {
+    input.addEventListener(event, () => stopAllMovement().catch(reportError));
   }
 }
 
+/* ===== ZOOM SLIDER ===== */
+function onZoomDrag(val) {
+  moveCamera(0, 0, Number(val) / 49);
+}
+
 function onZoomRelease() {
-  document.getElementById('zoomSlider').value = 0;
-  if (CAM_TYPE === 'onvif') {
-    const body = new URLSearchParams({ action: 'stop', cam: cam });
-    fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).catch(() => {});
-  } else {
-    ptzCmd('Z50');
-  }
+  stopAllMovement().catch(reportError);
 }
 
 /* ===== FOCUS SLIDER ===== */
 function onFocusDrag(val) {
-  val = Number(val);
-  const speed = 50 + val;
-  const ss = speed.toString().padStart(2, '0');
-  ptzCmd('F' + ss);
+  moveCamera(0, 0, 0, Number(val));
 }
 
 function onFocusRelease() {
-  document.getElementById('focusSlider').value = 0;
-  ptzCmd('F50');
+  stopAllMovement().catch(reportError);
 }
 
 /* ===== AUTO FOCUS ===== */
-function toggleAutoFocus() {
-  autoFocusOn = !autoFocusOn;
-  ptzCmd(autoFocusOn ? 'D11' : 'D10');
-  updateAFButton();
+async function toggleAutoFocus() {
+  const button = document.getElementById('afBtn');
+  button.disabled = true;
+  try {
+    const next = !autoFocusOn;
+    const response = await ptzCmd(next ? 'D11' : 'D10');
+    const text = await response.text();
+    autoFocusOn = text.includes('d11') ? true : text.includes('d10') ? false : null;
+    updateAFButton();
+    reportStatus('Autofocus request accepted; verify focus in preview.');
+  } catch (error) { autoFocusOn = null; updateAFButton(); reportError(error); }
+  finally { button.disabled = false; }
 }
 
 function updateAFButton() {
   const btn = document.getElementById('afBtn');
   if (!btn) return;
-  btn.textContent = autoFocusOn ? 'AF: On' : 'AF: Off';
+  if (autoFocusOn === null) {
+    btn.textContent = 'Autofocus: unknown';
+    btn.removeAttribute('aria-pressed');
+    btn.classList.remove('active-toggle');
+    return;
+  }
+  btn.textContent = autoFocusOn ? 'Autofocus: on' : 'Autofocus: off';
+  btn.setAttribute('aria-pressed', String(autoFocusOn));
   btn.classList.toggle('active-toggle', autoFocusOn);
 }
 
 function triggerOTAF() {
-  camCmd('OSE:69:1');
+  camCmd('OSE:69:1').then(() => reportStatus('Focus-once request accepted.')).catch(reportError);
 }
 
 /* ===== DAY / NIGHT ===== */
-function setDayNight(mode) {
+async function setDayNight(mode) {
   const seg = document.getElementById('dayNightSeg');
-  seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
   const levelSeg = document.getElementById('dayNightLevelSeg');
-
+  try {
   if (mode === 'day') {
-    ptzCmd('D60');
+    await ptzCmd('D60');
     seg.children[0].classList.add('active');
     levelSeg.style.display = 'none';
   } else if (mode === 'night') {
-    ptzCmd('D61');
+    await ptzCmd('D61');
     seg.children[1].classList.add('active');
     levelSeg.style.display = 'none';
   } else {
-    ptzCmd('D61');
-    camCmd('OSD:B2:0');
+    await ptzCmd('D61');
+    await camCmd('OSD:B2:0');
     seg.children[2].classList.add('active');
     levelSeg.style.display = 'flex';
   }
+  seg.querySelectorAll('button').forEach((button, index) => {
+    const selected = index === { day: 0, night: 1, auto: 2 }[mode];
+    button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected));
+  });
+  reportStatus('Day/night request accepted. Camera mode not independently confirmed.');
+  } catch (error) {
+    seg.querySelectorAll('button').forEach(button => { button.classList.remove('active'); button.removeAttribute('aria-pressed'); });
+    reportError(error);
+  }
 }
 
-function setDayNightLevel(level) {
-  camCmd('OSD:B7:' + level);
+async function setDayNightLevel(level) {
+  try {
+  await camCmd('OSD:B7:' + level);
   const seg = document.getElementById('dayNightLevelSeg');
   seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
   seg.children[level].classList.add('active');
+  seg.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === level)));
+  reportStatus('Sensitivity request accepted.');
+  } catch (error) { reportError(error); }
 }
 
 /* ===== AUTO ADJUST IMAGE ===== */
-function autoAdjustImage() {
-  camCmd('OSE:69:1');
-  ptzCmd('D30');
+async function autoAdjustImage() {
+  try {
+    await camCmd('OSE:69:1');
+    await ptzCmd('D30');
+    reportStatus('Focus and auto-iris requests accepted. Verify the image.');
+  } catch (error) { reportError(error); }
 }
 
 /* ===== CAMERA INFO ===== */
 function showCamInfo() {
   document.getElementById('settingsDropdown').classList.remove('open');
-  document.getElementById('camInfoOverlay').classList.add('open');
+  document.getElementById('settingsBtn').setAttribute('aria-expanded', 'false');
+  document.getElementById('camInfoOverlay').showModal();
   document.getElementById('camInfoBody').innerHTML = 'Loading...';
 
-  fetch(`/multicamera/cam/${CAM_IP}/status`)
+  if (CAM_TYPE === 'onvif') {
+    document.getElementById('camInfoBody').textContent = 'ONVIF camera. Panasonic status information is not available.';
+    return;
+  }
+  cameraRequest(`/multicamera/cam/${CAM_IP}/status`)
     .then(r => r.text())
     .then(text => {
       document.getElementById('camInfoBody').innerHTML = parseCamData(text);
@@ -1244,20 +1512,20 @@ function showCamInfo() {
 
 function parseCamData(text) {
   const lines = text.split('\n').filter(l => l.trim());
-  let html = '<table>';
+  let html = '<table><caption>Reported camera properties</caption>';
   for (const line of lines) {
     const idx = line.indexOf(':');
     if (idx < 0) continue;
     const key = line.substring(0, idx).trim();
     const val = line.substring(idx + 1).trim();
-    html += `<tr><td>${escapeHtml(key)}</td><td>${escapeHtml(val)}</td></tr>`;
+    html += `<tr><th scope="row">${escapeHtml(key)}</th><td>${escapeHtml(val)}</td></tr>`;
   }
   html += '</table>';
   return html;
 }
 
 function closeCamInfo() {
-  document.getElementById('camInfoOverlay').classList.remove('open');
+  document.getElementById('camInfoOverlay').close();
 }
 
 /* ===== SEQUENCES ===== */
@@ -1269,7 +1537,7 @@ function renderSequences() {
     return;
   }
   sequences.forEach((seq, i) => {
-    const totalDelay = seq.steps.reduce((sum, s) => sum + (s.delay || 0), 0);
+    const totalDelay = seq.steps.reduce((sum, s) => sum + stepSeconds(s), 0);
     const stepLabels = seq.steps.map(s => escapeHtml(s.label || ('P' + s.preset))).join(' \u2192 ');
     const speedMatch = speedSteps.find(s => s.value === String(seq.speed));
 
@@ -1282,8 +1550,8 @@ function renderSequences() {
       '<div class="seq-card-steps">' + stepLabels + '</div>' +
       '<div class="seq-mode-btns">' +
         '<button class="seq-mode-btn" onclick="startSequence(' + i + ',\'auto\')">&#9654; Auto</button>' +
-        '<button class="seq-mode-btn" onclick="startSequence(' + i + ',\'semi\')">&#9199; Semi</button>' +
-        '<button class="seq-mode-btn" onclick="startSequence(' + i + ',\'boomerang\')">&#8596; Boom</button>' +
+        '<button class="seq-mode-btn" onclick="startSequence(' + i + ',\'semi\')">Step by step</button>' +
+        '<button class="seq-mode-btn" onclick="startSequence(' + i + ',\'boomerang\')">Back and forth</button>' +
       '</div>';
     grid.appendChild(card);
   });
@@ -1317,24 +1585,42 @@ function runSequence(seq, mode) {
   executeStep();
 }
 
-function executeStep() {
+async function executeStep() {
   if (!activeSeq) return;
-  const step = activeSeq.seq.steps[activeSeq.stepIdx];
+  const state = activeSeq;
+  const generation = ++sequenceGeneration;
+  const step = state.seq.steps[state.stepIdx];
   if (!step) { stopSequence(); return; }
 
   updateSeqStatus();
-  recallPresetDirect(step.preset);
+  document.getElementById('seqNextArea').textContent = 'Requesting preset...';
+  try {
+    await stopAllMovement();
+    if (CAM_TYPE !== 'onvif') await ptzCmd('UPVS' + speedSteps[currentSpeedIdx].value);
+    if (generation !== sequenceGeneration || activeSeq !== state) return;
+    await recallPresetDirect(step.preset);
+    if (generation !== sequenceGeneration || activeSeq !== state) return;
+    reportStatus(`Sequence step ${state.stepIdx + 1} request accepted. Verify framing.`);
+  } catch (error) {
+    if (generation !== sequenceGeneration || activeSeq !== state) return;
+    reportStatus('Sequence paused: ' + error.message);
+    document.getElementById('seqCountdown').textContent = 'Paused at this step';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry this step'; retry.onclick = executeStep;
+    document.getElementById('seqNextArea').replaceChildren(retry);
+    return;
+  }
 
   if (activeSeq.mode === 'auto') {
-    const delay = (step.delay || 5) * 1000;
-    startCountdown(step.delay || 5);
+    const delay = stepSeconds(step) * 1000;
+    startCountdown(stepSeconds(step));
     activeSeq.timer = setTimeout(function() { advanceStep(); }, delay);
     showAdvanceButton();
   } else if (activeSeq.mode === 'semi') {
     showNextButton();
   } else if (activeSeq.mode === 'boomerang') {
-    const delay = (step.delay || 5) * 1000;
-    startCountdown(step.delay || 5);
+    const delay = stepSeconds(step) * 1000;
+    startCountdown(stepSeconds(step));
     activeSeq.timer = setTimeout(function() { advanceBoomerang(); }, delay);
     showAdvanceButton();
   }
@@ -1376,15 +1662,16 @@ function advanceBoomerang() {
 function recallPresetDirect(presetNum) {
   if (CAM_TYPE === 'onvif') {
     const body = new URLSearchParams({ action: 'gotoPreset', cam: cam, preset: presetNum });
-    fetch('/multicamera/onvif-proxy.php', { method: 'POST', body: body }).catch(() => {});
+    return cameraRequest('/multicamera/onvif-proxy.php', { method: 'POST', body });
   } else {
     const index = presetNum - 1;
     const cmd = index.toString().padStart(2, "0");
-    fetch(`/multicamera/cam/${CAM_IP}/ptz?cmd=%23R${cmd}&res=1`).catch(() => {});
+    return ptzCmd('R' + cmd);
   }
 }
 
 function stopSequence() {
+  sequenceGeneration++;
   if (activeSeq) {
     if (activeSeq.timer) clearTimeout(activeSeq.timer);
     activeSeq = null;
@@ -1412,7 +1699,7 @@ function updateSeqStatus() {
   var pips = document.getElementById('seqStepsProgress');
   pips.innerHTML = '';
   activeSeq.seq.steps.forEach(function(s, i) {
-    var pip = document.createElement('span');
+    var pip = document.createElement('button');
     pip.className = 'seq-step-pip';
     if (i === activeSeq.stepIdx) pip.classList.add('active');
     else if (i < activeSeq.stepIdx) pip.classList.add('done');
@@ -1499,7 +1786,7 @@ function showSpeedModal(seq, seqIdx, mode) {
     if (newIdx >= 0) {
       currentSpeedIdx = newIdx;
       document.getElementById('speedRange').value = newIdx;
-      ptzCmd('UPVS' + speedSteps[newIdx].value);
+        document.getElementById('speedRange').setAttribute('aria-valuetext', speedSteps[newIdx].label);
     }
     closeSpeedModal();
     runSequence(seq, mode);
@@ -1521,11 +1808,11 @@ function showSpeedModal(seq, seqIdx, mode) {
   btn3.onclick = function() { closeSpeedModal(); };
   btns.appendChild(btn3);
 
-  document.getElementById('speedModalOverlay').classList.add('open');
+  document.getElementById('speedModalOverlay').showModal();
 }
 
 function closeSpeedModal() {
-  document.getElementById('speedModalOverlay').classList.remove('open');
+  document.getElementById('speedModalOverlay').close();
 }
 </script>
 

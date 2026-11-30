@@ -107,6 +107,12 @@ Edit `cameras.json` with your camera addresses:
 }
 ```
 
+The Cameras disclosure lists every configured camera and retains the state of
+panels that remain selected. Camera IDs 1–4 default to matching switcher inputs.
+For another mapping, add `"switcher_input": 5` to a camera entry (integer 1–99).
+Other IDs have no routing button without an explicit mapping. Additional Panasonic
+IPs still require explicit Apache allowlist routes; changing JSON does not add them.
+
 ### 2. Apache Reverse Proxy
 
 Copy the routes template, replace the placeholders (`CAMERA_1_IP`, `ENCODER_HOSTNAME`,
@@ -132,6 +138,25 @@ Place preset thumbnail images in `multicamera/thumbnails/<camera_number>/`. Pres
 - **Single camera control**: Open `multicamera/controller.html?cam=1`
 - **Legacy single-camera UI**: Open `cameracontrol/index.htm`
 
+Camera 1 preview is not the switcher program output. Encoder preview is labelled
+separately because its routing is not independently confirmed. An accepted camera
+request is not proof of movement, focus, or routing completion.
+
+### UI regression checks
+
+`tests/ui-regressions.js` is an executable Playwright Page function for a loopback
+HTML server at `http://127.0.0.1:8876`. Run it with your Playwright tooling's
+code-file runner. It intercepts camera, capture, and configuration requests,
+blocks external application traffic, and fetches axe-core for accessibility
+checks. It does not move cameras or save operational presets.
+
+It covers responsive layouts, dark/forced-color states, keyboard and interrupted
+movement, delayed-request ordering, failed stop axes, dialog dismissal, partial
+preset saves, sequence retry, HLS cleanup, and serialized ONVIF snapshots. These
+synthetic checks do not replace the Apache and supervised hardware workflows in
+CONTRIBUTING.md. Camera presets require a device-side backup and an explicitly
+approved unused slot before testing preset creation.
+
 ## Camera Documentation
 
 - [AW-HE40-API-REFERENCE.md](cameracontrol/AW-HE40-API-REFERENCE.md) — Panasonic AW-HE40 CGI commands, including day/night (IR-cut) commands verified on the camera
@@ -139,6 +164,35 @@ Place preset thumbnail images in `multicamera/thumbnails/<camera_number>/`. Pres
 - [cameracontrol/drivers/](cameracontrol/drivers/README.md) — groundwork VISCA encoder for a future second brand; not used by the UI and not deployed by `install.sh`
 
 ## Releases
+
+### Deployment rollback
+
+Before a UI deployment, retain a private snapshot of the actual deployed apps,
+including site data, plus Apache configuration. A Git revision alone is not a
+backup: deployed files can come from multiple revisions. Keep credentials and
+site-data archives outside the repository with root-only access.
+
+For snapshots containing `code.tar`, `manifest.json` (`web_root`, `code_files`,
+`code_sha256`), and `SHA256.json`, verify before restoring:
+
+```bash
+sudo python3 restore-deployment.py /var/backups/cameras/<snapshot>
+sudo python3 restore-deployment.py /var/backups/cameras/<snapshot> --apply
+```
+
+Restoration checks archive hashes and paths, retains a pre-restore code archive,
+and replaces only snapshot code files. It does not replace configs, credentials,
+presets, thumbnails, captures, or Apache. Use `--web-root` for a staging rehearsal.
+Any newly introduced deployment files must be removed individually using the
+deployment file manifest; never delete an app directory to roll back.
+
+Stop sequences and manual movement through a trusted control path before a
+rollback. Retain post-deployment data before separately restoring corrupted data.
+If Apache changed, restore only the affected configuration from its private
+backup, run `sudo apache2ctl configtest`, then reload Apache. Camera presets need
+their own device backup; restoring web files cannot undo camera preset writes.
+Roll back immediately for unreliable stopping, wrong-camera actions, data loss,
+false success, or unavailable core controls.
 
 `VERSION` holds the version being prepared. After a release is merged to `master`, push a
 SemVer tag such as `v1.0.0`; the **Publish Release** workflow checks it matches `VERSION`
