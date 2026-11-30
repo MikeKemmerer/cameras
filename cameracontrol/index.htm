@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>PTZ Preset Controller</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <!-- HLS.js for browsers that need it -->
@@ -14,9 +16,9 @@
         --bg: #f5f5f5;
         --fg: #222;
         --panel: white;
-        --accent: #0078d4;
+        --accent: #005fa3;
         --accent-hover: #005fa3;
-        --header-bg: #0078d4;
+        --header-bg: #005fa3;
         --header-fg: white;
         --tab-bg: #e0e0e0;
         --tab-fg: #555;
@@ -26,19 +28,19 @@
         --card-border: transparent;
         --card-hover-shadow: 0 3px 8px rgba(0,0,0,0.2);
         --pip-bg: #f0f0f0;
-        --pip-fg: #888;
+        --pip-fg: #595959;
         --pip-done-bg: #d4edda;
         --pip-done-fg: #155724;
         --badge-bg: #e8f4fd;
-        --meta-fg: #777;
-        --steps-fg: #999;
+        --meta-fg: #595959;
+        --steps-fg: #595959;
         --loop-fg: #555;
         --thumb-switch-bg: #aaa;
         --thumb-knob: white;
-        --next-bg: #28a745;
+        --next-bg: #18632e;
         --next-fg: white;
         --next-hover: #218838;
-        --stop-bg: #d64045;
+        --stop-bg: #b33438;
         --stop-hover: #b33438;
     }
 
@@ -52,24 +54,24 @@
         --header-bg: #1b1b1b;
         --header-fg: #eee;
         --tab-bg: #0d0d0d;
-        --tab-fg: #888;
+        --tab-fg: var(--meta-fg);
         --tab-hover: #1a1a1a;
         --tab-active-bg: #111;
         --card-shadow: 0 2px 4px rgba(0,0,0,0.6);
         --card-border: #000;
         --card-hover-shadow: 0 0 10px var(--accent), 0 0 6px var(--accent) inset, 0 2px 4px rgba(0,0,0,0.6);
         --pip-bg: #222;
-        --pip-fg: #888;
+        --pip-fg: var(--meta-fg);
         --pip-done-bg: #1a3d1a;
         --pip-done-fg: #6fcf6f;
         --badge-bg: rgba(63,169,245,0.15);
-        --meta-fg: #888;
-        --steps-fg: #666;
+        --meta-fg: #b5bbc3;
+        --steps-fg: #b5bbc3;
         --loop-fg: #999;
         --thumb-switch-bg: #444;
         --thumb-knob: #ccc;
         --next-bg: #1a5a2a;
-        --next-fg: #6fcf6f;
+        --next-fg: var(--fg);
         --next-hover: #247a38;
         --stop-bg: #5a1a1d;
         --stop-hover: #7a2428;
@@ -587,74 +589,6 @@
         50% { box-shadow: 0 0 0 6px rgba(214,64,69,0); }
     }
 
-    /* === MOBILE LANDSCAPE: single combined bar at top === */
-    @media (max-width: 1024px) and (orientation: landscape) {
-        body {
-            display: grid;
-            grid-template-columns: 45% 1fr;
-            grid-template-rows: auto 1fr;
-            padding-left: env(safe-area-inset-left);
-            padding-right: env(safe-area-inset-right);
-        }
-        header {
-            grid-column: 1;
-            grid-row: 1;
-            padding: 4px 8px;
-            border-bottom: 2px solid var(--accent);
-        }
-        header .header-left {
-            display: none;
-        }
-        .header-right {
-            flex-wrap: nowrap;
-            gap: 4px;
-        }
-        .header-right button {
-            padding: 4px 6px;
-            font-size: 11px;
-            white-space: nowrap;
-        }
-        .layout {
-            display: contents;
-        }
-        .right-col {
-            display: contents;
-        }
-        .tab-bar {
-            grid-column: 2;
-            grid-row: 1;
-        }
-        .preview {
-            grid-column: 1;
-            grid-row: 2;
-        }
-        .content-area {
-            grid-column: 2;
-            grid-row: 2;
-            overflow-y: auto;
-        }
-        #presetGrid {
-            grid-template-columns: repeat(2, 1fr) !important;
-        }
-    }
-
-    /* === MOBILE PORTRAIT: stacked vertically === */
-    @media (max-width: 700px) {
-        .header-left {
-            display: none;
-        }
-        .layout {
-            flex-direction: column;
-        }
-        .preview {
-            flex: 0 0 auto;
-            height: 35vh;
-        }
-        #presetGrid {
-            grid-template-columns: repeat(2, 1fr) !important;
-        }
-    }
-
     /* === SPEED SLIDER === */
     .speed-slider {
         display: flex;
@@ -1078,80 +1012,185 @@
         pointer-events: none;
     }
     .tutorial-overlay.active { display: block; }
-    .tutorial-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.55);
-        z-index: 9001;
-        pointer-events: auto;
-        transition: clip-path 0.3s ease;
-    }
     .tutorial-tooltip {
         position: fixed;
         z-index: 9003;
-        background: var(--panel, #1b1b1b);
-        border: 2px solid var(--accent, #3fa9f5);
-        border-radius: 10px;
-        padding: 16px 18px;
-        max-width: 320px;
-        width: max-content;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        inset: auto 0 env(safe-area-inset-bottom);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 8px;
+        background: var(--panel);
+        border: 0;
+        border-top: 1px solid var(--meta-fg);
+        border-radius: 0;
+        padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+        max-height: 40dvh;
+        width: 100%;
         pointer-events: auto;
-        color: var(--fg, #eee);
+        color: var(--fg);
     }
-    .tutorial-tooltip h4 {
-        margin: 0 0 6px;
-        font-size: 14px;
-        color: var(--accent, #3fa9f5);
+    .tutorial-tooltip h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.25;
     }
+    .tutorial-heading { display: flex; align-items: baseline; gap: 8px; }
+    .tutorial-heading h2 { flex: 1; min-width: 0; }
+    .tutorial-copy { min-height: 0; overflow: auto; overscroll-behavior: contain; }
     .tutorial-tooltip p {
-        margin: 0 0 12px;
-        font-size: 12px;
+        margin: 0;
+        font-size: 14px;
         line-height: 1.5;
-        color: var(--fg, #eee);
     }
+    .tutorial-copy a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 14px; }
+    .tutorial-copy a[hidden] { display: none; }
     .tutorial-nav {
         display: flex;
         align-items: center;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 4px;
+        min-height: 44px;
     }
     .tutorial-nav button {
-        padding: 6px 14px;
-        font-size: 12px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 4px 8px;
+        font-size: 14px;
         font-weight: 600;
-        border: none;
+        border: 1px solid var(--meta-fg);
         border-radius: 4px;
         cursor: pointer;
+        background: var(--panel);
+        color: var(--fg);
+        line-height: 1.25;
     }
-    .tutorial-next {
-        background: var(--accent, #3fa9f5);
-        color: #fff;
-    }
-    .tutorial-next:hover { opacity: 0.85; }
-    .tutorial-back {
-        background: #444;
-        color: #ccc;
-    }
-    .tutorial-back:hover { background: #555; }
-    .tutorial-skip {
-        margin-left: auto;
-        background: transparent;
-        color: #888;
-        text-decoration: underline;
-        padding: 6px 8px;
-    }
+    .tutorial-nav .tutorial-next { background: var(--accent); color: black; border-color: var(--accent); }
+    body:not(.dark) .tutorial-nav .tutorial-next { color: white; }
+    .tutorial-details { display: none; }
     .tutorial-step-count {
-        font-size: 11px;
-        color: #888;
-        margin-right: auto;
+        font-size: 14px;
+        color: var(--meta-fg);
+        white-space: nowrap;
     }
     .tutorial-spotlight {
         position: fixed;
         z-index: 9002;
-        border-radius: 6px;
-        box-shadow: 0 0 0 4px var(--accent, #3fa9f5), 0 0 16px rgba(63,169,245,0.3);
+        top: var(--tour-top);
+        left: var(--tour-left);
+        width: var(--tour-width);
+        height: var(--tour-height);
+        outline: 3px solid var(--accent);
+        outline-offset: 0;
+        border-radius: 4px;
         pointer-events: none;
-        transition: all 0.3s ease;
+    }
+    #tutorialSpacer { flex: none; height: var(--tutorial-space, 0px); }
+    .tutorial-overlay.suspended { visibility: hidden; }
+    @supports (top: anchor(top)) and (width: anchor-size(width)) {
+        .tutorial-spotlight.native-anchor { position-anchor: --camera-tour-target; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); }
+    }
+    @media (max-height: 480px) {
+        .tutorial-tooltip { padding-block: 4px; gap: 4px; }
+        .tutorial-tooltip h2 { font-size: 14px; }
+        .tutorial-copy { display: none; }
+        .tutorial-tooltip.details-open .tutorial-copy { display: block; }
+        .tutorial-details { display: inline-block; }
+    }
+    :root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; }
+    * { box-sizing: border-box; }
+    body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: visible; font-size: 16px; line-height: 1.5; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    body.dark { color-scheme: dark; }
+    .theme-switching * { transition: none !important; }
+    button, input, a { font: inherit; }
+    button, input[type="range"], .settings-action-btn { min-height: 32px; min-width: 32px; }
+    :where(button, input, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    header { padding: 8px 16px; flex-wrap: nowrap; }
+    .header-left { min-width: 0; }
+    header h1 { margin: 0; font-size: 20px; }
+    .header-right { flex-wrap: nowrap; gap: 8px; min-height: 44px; align-items: center; }
+    .header-right button, .tab-btn, .settings-btn { position: relative; min-height: 32px; min-width: 44px; padding: 4px 8px; font-size: 14px; line-height: 1.25; }
+    .header-right button::after, .tab-btn::after, .settings-btn::after { content: ""; position: absolute; inset: -6px 0; }
+    .header-right .capture-icon { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 4px; font-size: 24px; background: var(--panel); color: var(--fg); border: 1px solid var(--meta-fg); }
+    .header-right .capture-icon:hover { background: var(--panel); }
+    .header-right .capture-icon::after { content: none; }
+    #operationStatus { flex: none; max-height: 20dvh; overflow: auto; margin: 0; padding: 4px 16px; font-size: 14px; color: var(--meta-fg); }
+    #operationStatus:empty { display: none; }
+    .layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: visible; min-height: 0; gap: 24px; padding: 16px; }
+    .preview { display: flex; min-width: 0; min-height: 0; height: 100%; align-self: stretch; position: relative; }
+    .preview img, .preview video { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 16 / 9; object-fit: contain; }
+    .preview .preview-toggle { position: absolute; left: 8px; bottom: 8px; z-index: 1; display: grid; place-items: center; width: 44px; min-height: 44px; min-width: 44px; padding: 4px; border: 1px solid var(--meta-fg); border-radius: 4px; background: var(--panel); color: var(--fg); font-size: 24px; line-height: 1.25; }
+    .preview-toggle > span { pointer-events: none; }
+    .right-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: visible; }
+    .tab-bar { flex: none; flex-wrap: nowrap; gap: 4px; padding: 4px 8px; min-height: 44px; align-items: center; }
+    .tab-bar [role="tablist"] { display: flex; gap: 4px; flex: none; }
+    .content-area { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding: 8px; }
+    .tab-panel { overflow: visible; }
+    #presetGrid { padding: 12px !important; gap: 12px !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr)) !important; }
+    .preset { min-width: 0; white-space: normal; color: var(--fg); text-align: left; padding: 8px; border: 1px solid var(--meta-fg); }
+    .preset, .preset:hover, .seq-card, .preset img:hover { box-shadow: none !important; transform: none; }
+    .preset img { aspect-ratio: 16 / 9; object-fit: contain; }
+    .preset-label { display: block; min-width: 0; width: 100%; font-size: 14px; overflow-wrap: break-word; }
+    .tab-btn, .seq-mode-btn, .seq-card-name, .seq-next-btn, .seq-advance-btn, #globalStopBtn { font-size: 14px; }
+    .seq-card-meta, .seq-card-steps, .seq-speed-badge, .seq-step-pip, .seq-status-badge { font-size: 14px; }
+    .seq-mode-btns { flex-wrap: wrap; gap: 8px; }
+    .seq-mode-btn, .seq-next-btn, .seq-advance-btn, #globalStopBtn, #globalStopBtn:hover { box-shadow: none !important; animation: none !important; transform: none; }
+    .seq-step-pip { border: 1px solid var(--meta-fg); }
+    .speed-slider { flex: 1 1 96px; flex-wrap: nowrap; margin: 0; min-width: 64px; }
+    .speed-slider .speed-track { flex: 1; width: 96px; min-width: 64px; max-width: 128px; }
+    .speed-slider input[type="range"] { height: 44px; min-height: 44px; border-radius: 0; background: linear-gradient(var(--thumb-switch-bg), var(--thumb-switch-bg)) center / 100% 4px no-repeat; outline: revert; }
+    .speed-slider input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+    .speed-slider input[type="range"]::-webkit-slider-thumb { margin-top: -7px; }
+    .speed-slider input[type="range"]::-moz-range-track { height: 4px; background: transparent; }
+    .settings-wrap { flex: none; margin: 0; }
+    .settings-btn { display: flex; align-items: center; justify-content: center; width: 44px; }
+    .settings-btn svg { display: block; flex: none; }
+    .tab-toggle input { display: inline-block; width: 24px; height: 24px; accent-color: var(--accent); }
+    .tab-toggle .switch { display: none; }
+    .settings-dropdown { position: fixed; inset: auto; margin: 0; width: min(320px, calc(100dvw - 32px)); min-width: 0; max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; scroll-padding: 8px; color: var(--fg); box-shadow: none; }
+    .settings-dropdown.open { gap: 8px; }
+    @supports selector(:popover-open) { .settings-dropdown:popover-open { display: flex; flex-direction: column; gap: 8px; } }
+    .settings-dropdown > * { flex-shrink: 0; }
+    .settings-seg { overflow: visible; }
+    .settings-seg { flex-wrap: wrap; }
+    .settings-group-label, .settings-seg button, .settings-action-btn { font-size: 14px; }
+    .speed-modal-overlay, .cam-info-overlay, .gallery-overlay { inset: 0; width: min(90%, 640px); max-height: 90svh; padding: 0; margin: auto; border: 1px solid var(--meta-fg); color: var(--fg); background: var(--panel); }
+    :where(.speed-modal-overlay, .cam-info-overlay, .gallery-overlay)[open] { display: block; }
+    dialog::backdrop { background: rgb(0 0 0 / .7); }
+    .speed-modal, .cam-info-modal, .gallery-modal { width: auto; max-width: none; max-height: none; box-shadow: none; padding: 16px; }
+    .speed-modal p, .speed-modal-btn, .cam-info-modal table { font-size: 14px; }
+    .speed-modal-btn.primary { color: black; }
+    body:not(.dark) .speed-modal-btn.primary { color: white; }
+    .cam-info-modal th { text-align: left; padding: 4px; color: var(--meta-fg); }
+    .gallery-item { background: var(--panel); color: var(--fg); }
+    .gallery-label { font-size: 12px; }
+    .gallery-footer { flex-wrap: wrap; }
+    .tutorial-overlay { width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; background: transparent; color: var(--fg); }
+    @supports selector(:popover-open) { .tutorial-overlay:popover-open { display: block; } }
+    @media (max-width: 1024px) {
+        header { padding: 0 8px; }
+        .speed-slider label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, min(34dvh, calc((100dvw - 16px) * 9 / 16))) minmax(0, 1fr); gap: 8px; padding: 8px; }
+        .tutorial-active .layout { grid-template-rows: minmax(0, 1fr) minmax(0, 3fr); }
+        #presetGrid { padding: 8px !important; gap: 8px !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (min-width: 560px) and (max-width: 1024px) and (orientation: landscape) {
+        .layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 3fr); grid-template-rows: minmax(0, 1fr); gap: 8px; }
+        .tutorial-active .layout { grid-template-rows: minmax(0, 1fr); }
+    }
+    @media (max-width: 559px) and (max-height: 480px) {
+        .preview .preview-toggle { left: 4px; bottom: 4px; width: 32px; min-width: 24px; min-height: 24px; padding: 0 4px; font-size: 16px; }
+    }
+    @media (pointer: coarse) {
+        .settings-dropdown button, .settings-action-btn { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) {
+        * { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+        .tutorial-overlay, .tutorial-spotlight { background-color: transparent !important; }
+        .tutorial-spotlight { outline-color: Highlight; }
+        button, input { border: 1px solid ButtonText; }
+        a { color: LinkText !important; }
+        :focus-visible, [aria-selected="true"], [aria-pressed="true"] { outline: 3px solid Highlight; }
     }
 </style>
 </head>
@@ -1159,44 +1198,50 @@
 
 <header>
     <div class="header-left">
-        <h2>Camera Presets</h2>
+        <h1>Camera Presets</h1>
     </div>
-    <div class="header-right">        <button onclick="captureStill(this)">&#128247; Capture</button>
-        <button onclick="showGallery()">&#128444; Gallery</button>
-        <button onclick="switchToMJPEG()">MJPEG</button>
-        <button onclick="switchToHLS()">HLS w/ &#128265;</button>
+    <div class="header-right">
+        <button id="captureStillBtn" class="capture-icon" onclick="captureStill(this)" aria-label="Capture" title="Capture"><span aria-hidden="true">&#128247;</span></button>
+        <button id="capturesBtn" class="capture-icon" onclick="showGallery()" aria-label="Captures" title="Captures"><span aria-hidden="true">&#128444;&#65039;</span></button>
     </div>
 </header>
 
-<div class="layout">
+<p id="operationStatus" role="status"></p>
+<main class="layout">
     <div class="preview">
-        <img id="liveFeed" style="display:block;">
+        <img id="liveFeed" style="display:block;" alt="Camera 1 live preview">
 	<video id="liveFeedVideo"
 	       controls
 	       playsinline
 	       webkit-playsinline
 	       autoplay muted
-	       style="display:none; width:100%; height:auto;">
+	       style="display:none;">
 	</video>
+        <button id="pausePreview" class="preview-toggle" onclick="toggleLivePreview()" aria-pressed="false" aria-label="Pause preview" title="Pause preview"><span aria-hidden="true">&#9208;&#65039;</span></button>
 
     </div>
 
     <div class="right-col">
         <div class="tab-bar">
-            <button class="tab-btn active" onclick="switchTab('presets')">Presets</button>
-            <button class="tab-btn" onclick="switchTab('sequences')">Sequences</button>
-            <div class="spacer"></div>
+            <div role="tablist" aria-label="Camera controls">
+            <button id="tab-presets" role="tab" aria-selected="true" aria-controls="presetPanel" class="tab-btn active" onclick="switchTab('presets')">Presets</button>
+            <button id="tab-sequences" role="tab" aria-selected="false" aria-controls="sequencesPanel" tabindex="-1" class="tab-btn" onclick="switchTab('sequences')">Sequences</button>
+            </div>
             <div class="speed-slider">
-                <span class="speed-end">S</span>
+                <label for="speedRange">Recall speed</label>
                 <div class="speed-track">
                     <input type="range" id="speedRange" min="0" max="5" step="1" value="2" oninput="onSpeedSlider(this.value)">
                     <div class="speed-tick"></div>
                 </div>
-                <span class="speed-end">F</span>
             </div>
             <div class="settings-wrap">
-                <button class="settings-btn" onclick="toggleSettings()" title="Settings">&#9881;</button>
-                <div class="settings-dropdown" id="settingsDropdown">
+                <button class="settings-btn" popovertarget="settingsDropdown" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settingsDropdown">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2l-2-2 2-4 3 1 2-1Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+                <div class="settings-dropdown" id="settingsDropdown" popover>
                     <label class="tab-toggle">
                         <input type="checkbox" id="thumbToggle" checked onchange="toggleThumbnails()">
                         <span class="switch"></span>
@@ -1209,21 +1254,28 @@
                     </label>
                     <div class="settings-divider"></div>
                     <div class="settings-group">
+                        <span class="settings-group-label">Preview format</span>
+                        <div class="settings-seg" id="previewFormatSeg">
+                            <button onclick="switchToMJPEG()">MJPEG</button>
+                            <button onclick="switchToHLS()">Encoder (HLS)</button>
+                        </div>
+                    </div>
+                    <div class="settings-group">
                         <span class="settings-group-label">Day / Night</span>
                         <div class="settings-seg" id="dayNightSeg">
-                            <button class="active" onclick="setDayNight('day')">Day</button>
+                            <button onclick="setDayNight('day')">Day</button>
                             <button onclick="setDayNight('night')">Night</button>
                             <button onclick="setDayNight('auto')">Auto</button>
                         </div>
                         <div class="settings-seg" id="dayNightLevelSeg" style="display:none; margin-top:6px;">
                             <button onclick="setDayNightLevel(0)">Low</button>
-                            <button class="active" onclick="setDayNightLevel(1)">Med</button>
+                            <button onclick="setDayNightLevel(1)">Med</button>
                             <button onclick="setDayNightLevel(2)">High</button>
                         </div>
                     </div>
                     <div class="settings-divider"></div>
-                    <button class="settings-action-btn" onclick="autoAdjustImage(this)">&#9881; Auto Adjust Image</button>
-                    <button class="settings-action-btn" onclick="showCamInfo()">&#128712; Camera Info</button>
+                    <button class="settings-action-btn" onclick="autoAdjustImage(this)">Auto adjust image</button>
+                    <button class="settings-action-btn" onclick="showCamInfo()">Camera information</button>
                     <div class="settings-divider"></div>
                     <div class="settings-group">
                         <span class="settings-group-label">Stream Source</span>
@@ -1233,18 +1285,18 @@
                         </div>
                     </div>
                     <div class="settings-divider"></div>
-                    <a href="ptz-control.htm" class="settings-action-btn" style="text-decoration:none; display:block;">&#127909; PTZ Control &amp; Presets</a>
+                    <a href="ptz-control.htm" class="settings-action-btn" style="text-decoration:none; display:block;">Movement &amp; preset creation</a>
                     <div class="settings-divider"></div>
-                    <button class="settings-action-btn" onclick="startTutorial()">&#10067; Tutorial</button>
+                    <button class="settings-action-btn" onclick="startTutorial()">Tutorial</button>
                 </div>
             </div>
         </div>
         <div class="content-area">
-            <div class="tab-panel active presets" id="presetPanel">
+            <div class="tab-panel active presets" id="presetPanel" role="tabpanel" aria-labelledby="tab-presets">
                 <div id="presetGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:20px;"></div>
             </div>
 
-        <div class="tab-panel sequences-panel" id="sequencesPanel">
+        <div class="tab-panel sequences-panel" id="sequencesPanel" role="tabpanel" aria-labelledby="tab-sequences">
             <div class="seq-status" id="seqStatus">
                 <div class="seq-status-header">
                     <span class="seq-status-name" id="seqStatusName"></span>
@@ -1257,14 +1309,14 @@
                 <div class="seq-countdown" id="seqCountdown"></div>
                 <div class="seq-controls">
                     <div id="seqNextArea"></div>
-                    <button id="globalStopBtn" onclick="stopSequence()">&#9632; Stop</button>
+                    <button id="globalStopBtn" onclick="stopSequence()">Stop sequence</button>
                 </div>
             </div>
             <div class="seq-grid" id="seqGrid"></div>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <script>
 // ------------------------------------------------------------
@@ -1286,6 +1338,57 @@
 const LIVE_URL = "/mjpeg?resolution=640x360&framerate=15&quality=1";  // low-res, high-framerate preview
 const HLS_URL  = "/hls/2.m3u8";  // proxied HLS
 let CAMERA_IP = null;
+let hlsPlayer = null;
+let livePaused = false;
+let liveMode = 'mjpeg';
+let sequenceGeneration = 0;
+function operationStatus(message) { document.getElementById('operationStatus').textContent = message; }
+function requestError(error) { operationStatus(error.message || 'Request failed. Verify camera state before retrying.'); }
+async function checkedFetch(url, options = {}) {
+    const response = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('Request failed (HTTP ' + response.status + '). Verify state before retrying.');
+    return response;
+}
+function stepSeconds(step) { return Number(step.delay) > 0 ? Number(step.delay) : 0.5; }
+function releaseHls() {
+    if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+    const video = document.getElementById('liveFeedVideo');
+    video.pause(); video.removeAttribute('src'); video.load();
+}
+function pauseLiveStream() {
+    releaseHls();
+    document.getElementById('liveFeed').removeAttribute('src');
+}
+function toggleLivePreview() {
+    livePaused = !livePaused;
+    const button = document.getElementById('pausePreview');
+    const label = livePaused ? 'Resume preview' : 'Pause preview';
+    button.innerHTML = '<span aria-hidden="true">' + (livePaused ? '&#9654;&#65039;' : '&#9208;&#65039;') + '</span>';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.setAttribute('aria-pressed', String(livePaused));
+    if (livePaused) pauseLiveStream();
+    else if (liveMode === 'hls') switchToHLS(); else switchToMJPEG();
+}
+let rotationFrame = 0;
+function refreshRotatedPreview() {
+    if (livePaused || document.hidden || liveMode !== 'mjpeg') return;
+    document.getElementById('liveFeed').removeAttribute('src');
+    cancelAnimationFrame(rotationFrame);
+    rotationFrame = requestAnimationFrame(() => {
+        rotationFrame = requestAnimationFrame(() => {
+            rotationFrame = 0;
+            if (!livePaused && !document.hidden && liveMode === 'mjpeg') switchToMJPEG();
+        });
+    });
+}
+if (screen.orientation) screen.orientation.addEventListener('change', refreshRotatedPreview);
+else window.addEventListener('orientationchange', refreshRotatedPreview);
+window.addEventListener('pagehide', () => { stopSequence(); pauseLiveStream(); });
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stopSequence(); pauseLiveStream(); }
+    else if (!livePaused) { if (liveMode === 'hls') switchToHLS(); else switchToMJPEG(); }
+});
 
 fetch('config.json', { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
@@ -1302,11 +1405,11 @@ fetch('config.json', { cache: 'no-store' })
     .catch(() => {});
 
 function getStreamMode() {
-    return localStorage.getItem('streamMode') || 'proxy';
+    return localStorage.getItem('cameracontrol-streamMode') || 'proxy';
 }
 
 function setStreamMode(mode) {
-    localStorage.setItem('streamMode', mode);
+    localStorage.setItem('cameracontrol-streamMode', mode);
     updateStreamModeUI();
     // Re-apply if currently showing MJPEG
     const img = document.getElementById('liveFeed');
@@ -1331,33 +1434,36 @@ function updateStreamModeUI() {
 // ------------------------------------------------------------
 // LOAD PRESETS & BUILD GRID
 // ------------------------------------------------------------
-fetch('presets.json', { cache: 'no-store' })
+checkedFetch('presets.json', { cache: 'no-store' })
     .then(r => r.json())
     .then(presets => {
         const grid = document.getElementById("presetGrid");
         presets.forEach(preset => {
-            const div = document.createElement("div");
+            const div = document.createElement("button");
             div.className = "preset";
             div.onclick = function() { goToPreset(preset.number, this); };
 
             const img = document.createElement("img");
             img.src = preset.image;
+            img.alt = '';
+            img.addEventListener('error', () => img.hidden = true);
 
-            const label = document.createElement("div");
+            const label = document.createElement("span");
             label.className = "preset-label";
-            label.textContent = `${preset.number} — ${preset.label}`;
+            label.textContent = `${preset.number}. ${preset.label}`;
 
             div.appendChild(img);
             div.appendChild(label);
             grid.appendChild(div);
         });
+        if (!presets.length) grid.textContent = 'No presets configured. Use Movement and presets in Settings to create one.';
     })
-    .catch(err => console.error('Failed to load presets:', err));
+    .catch(() => operationStatus('Preset configuration unavailable. Reload this page to retry.'));
 
 // ------------------------------------------------------------
 // SEND PRESET COMMAND (proxied PTZ)
 // ------------------------------------------------------------
-function goToPreset(num, btn) {
+async function goToPreset(num, btn) {
     // Manual preset selection stops any running sequence
     if (btn) stopSequence();
 
@@ -1365,26 +1471,65 @@ function goToPreset(num, btn) {
     const cmd = index.toString().padStart(2, "0");
     const url = `/cam/ptz?cmd=%23R${cmd}&res=1`;
 
-    fetch(url).then(r => {
-        if (!r.ok) throw new Error(r.status);
-    }).catch(() => {
-        if (btn) {
-            btn.style.outline = '2px solid #d64045';
-            setTimeout(() => { btn.style.outline = ''; }, 1000);
-        }
-    });
+    if (btn) btn.disabled = true;
+    try {
+        if (btn) await applySpeed(localStorage.getItem('presetSpeed') || '550');
+        await checkedFetch(url);
+        operationStatus('');
+    } catch (error) {
+        if (!btn) throw error;
+        requestError(error);
+    } finally { if (btn) btn.disabled = false; }
 }
 
 // ------------------------------------------------------------
 // SETTINGS DROPDOWN
 // ------------------------------------------------------------
 function toggleSettings() {
-    document.getElementById('settingsDropdown').classList.toggle('open');
+    if (settingsIsOpen()) closeSettingsDropdown(); else openSettingsDropdown();
 }
+function settingsIsOpen() {
+    const dropdown = document.getElementById('settingsDropdown');
+    return dropdown.classList.contains('open') || (typeof dropdown.showPopover === 'function' && dropdown.matches(':popover-open'));
+}
+function positionSettingsDropdown() {
+    const dropdown = document.getElementById('settingsDropdown');
+    const button = document.querySelector('.settings-btn').getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const width = viewport ? viewport.width : innerWidth;
+    const height = (viewport ? viewport.height : innerHeight) - (document.getElementById('tutorialSpacer')?.offsetHeight || 0);
+    const offsetX = viewport ? viewport.offsetLeft : 0;
+    const offsetY = viewport ? viewport.offsetTop : 0;
+    const body = getComputedStyle(document.body);
+    const edge = Math.max(8, parseFloat(body.paddingLeft) || 0, parseFloat(body.paddingRight) || 0);
+    const menuWidth = Math.min(320, width - edge * 2);
+    const top = Math.max(offsetY + edge, Math.min(button.bottom + 8, offsetY + height - 160));
+    dropdown.style.width = menuWidth + 'px';
+    dropdown.style.left = Math.max(offsetX + edge, Math.min(button.right - menuWidth, offsetX + width - menuWidth - edge)) + 'px';
+    dropdown.style.top = top + 'px';
+    dropdown.style.maxHeight = Math.max(0, offsetY + height - top - edge) + 'px';
+}
+const settingsDropdown = document.getElementById('settingsDropdown');
+settingsDropdown.addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') positionSettingsDropdown();
+    document.querySelector('.settings-btn').setAttribute('aria-expanded', String(event.newState === 'open'));
+});
+if (typeof settingsDropdown.showPopover !== 'function') document.querySelector('.settings-btn').addEventListener('click', toggleSettings);
+window.addEventListener('resize', () => { if (settingsIsOpen()) positionSettingsDropdown(); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (settingsIsOpen()) positionSettingsDropdown(); });
 document.addEventListener('click', function(e) {
+    if (document.getElementById('tutorialOverlay').contains(e.target)) return;
     const wrap = document.querySelector('.settings-wrap');
-    if (wrap && !wrap.contains(e.target)) {
-        document.getElementById('settingsDropdown').classList.remove('open');
+    if (wrap && !wrap.contains(e.target)) closeSettingsDropdown();
+});
+document.addEventListener('focusin', function(e) {
+    if (document.getElementById('tutorialOverlay').contains(e.target)) return;
+    const wrap = document.querySelector('.settings-wrap');
+    if (settingsIsOpen() && wrap && !wrap.contains(e.target)) closeSettingsDropdown();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && settingsIsOpen()) {
+        closeSettingsDropdown(); document.querySelector('.settings-btn').focus();
     }
 });
 
@@ -1395,30 +1540,41 @@ function switchToMJPEG() {
     const img = document.getElementById("liveFeed");
     const video = document.getElementById("liveFeedVideo");
 
-    video.pause();
+    liveMode = 'mjpeg';
+    releaseHls();
     video.style.display = "none";
 
     img.style.display = "block";
-    img.src = getMjpegUrl() + (getMjpegUrl().includes('?') ? '&' : '?') + "t=" + Date.now();
+    if (!livePaused && !document.hidden) img.src = getMjpegUrl() + (getMjpegUrl().includes('?') ? '&' : '?') + "t=" + Date.now();
 }
 
 function switchToHLS() {
     const img = document.getElementById("liveFeed");
     const video = document.getElementById("liveFeedVideo");
 
+    liveMode = 'hls';
+    releaseHls();
+    img.removeAttribute('src');
     img.style.display = "none";
     video.style.display = "block";
 
-    if (Hls.isSupported()) {
-        const hls = new Hls();
-        hls.loadSource(HLS_URL);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
-    } else {
+    if (livePaused || document.hidden) return;
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+        hlsPlayer = new Hls();
+        hlsPlayer.loadSource(HLS_URL);
+        hlsPlayer.attachMedia(video);
+        hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hlsPlayer.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) releaseHls();
+        });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = HLS_URL;
-        video.play();
+        video.play().catch(() => {});
     }
 }
+document.getElementById('liveFeedVideo').addEventListener('error', () => {
+    releaseHls();
+});
 
 // ------------------------------------------------------------
 // THUMBNAIL TOGGLE
@@ -1430,9 +1586,12 @@ function toggleThumbnails() {
 }
 
 function toggleDarkMode() {
+    document.documentElement.classList.add('theme-switching');
     const isDark = document.getElementById('darkToggle').checked;
     document.body.classList.toggle('dark', isDark);
     localStorage.setItem('darkMode', isDark ? '1' : '0');
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
 }
 
 // ------------------------------------------------------------
@@ -1449,7 +1608,8 @@ var speedSteps = [
 function onSpeedSlider(idx) {
     var step = speedSteps[idx];
     localStorage.setItem('presetSpeed', step.value);
-    fetch('/cam/ptz?cmd=%23UPVS' + step.value + '&res=1').catch(function(){});
+    document.getElementById('speedRange').setAttribute('aria-valuetext', step.label);
+    checkedFetch('/cam/ptz?cmd=%23UPVS' + step.value + '&res=1').then(() => operationStatus('')).catch(requestError);
 }
 
 // Restore preferences
@@ -1466,7 +1626,7 @@ if (localStorage.getItem('showThumbs') === '0') {
     var idx = speedSteps.findIndex(function(s) { return s.value === saved; });
     if (idx < 0) idx = 2;
     document.getElementById('speedRange').value = idx;
-    fetch('/cam/ptz?cmd=%23UPVS' + saved + '&res=1').catch(function(){});
+    document.getElementById('speedRange').setAttribute('aria-valuetext', speedSteps[idx].label);
 })();
 
 // ------------------------------------------------------------
@@ -1485,7 +1645,20 @@ function switchTab(tabName) {
         document.getElementById('sequencesPanel').classList.add('active');
         document.querySelectorAll('.tab-btn')[1].classList.add('active');
     }
+    document.querySelectorAll('.tab-btn').forEach((button, i) => {
+        const selected = i === (tabName === 'presets' ? 0 : 1);
+        button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1;
+    });
 }
+document.querySelector('[role="tablist"]').addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = [...document.querySelectorAll('.tab-btn')];
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
+    tabs[next].click(); tabs[next].focus();
+});
 
 // ------------------------------------------------------------
 // SEQUENCE ENGINE
@@ -1513,7 +1686,7 @@ function renderSequences() {
     grid.innerHTML = '';
 
     if (sequences.length === 0) {
-        grid.innerHTML = '<p style="color:#999;">No sequences found. Create a <code>sequences.json</code> file.</p>';
+        grid.innerHTML = '<p style="color:var(--meta-fg);">No sequences found. Create a <code>sequences.json</code> file.</p>';
         return;
     }
 
@@ -1521,9 +1694,9 @@ function renderSequences() {
         const card = document.createElement('div');
         card.className = 'seq-card';
 
-        const totalTime = seq.steps.reduce((s, st) => s + st.delay, 0);
+        const totalTime = seq.steps.reduce((s, st) => s + stepSeconds(st), 0);
         const stepList = seq.steps.map((st, i) =>
-            `${i + 1}. Preset ${st.preset}` + (st.label ? ` (${st.label})` : '') + (st.delay > 0 ? ` \u2014 ${st.delay}s` : '')
+            `${i + 1}. Preset ${escapeHtml(String(st.preset))}` + (st.label ? ` (${escapeHtml(st.label)})` : '') + ` \u2014 ${stepSeconds(st)}s`
         ).join('<br>');
 
         const safeName = escapeHtml(seq.name);
@@ -1565,7 +1738,8 @@ function applySpeed(value) {
     var idx = speedSteps.findIndex(function(s) { return s.value === value; });
     if (idx >= 0) document.getElementById('speedRange').value = idx;
     localStorage.setItem('presetSpeed', value);
-    fetch('/cam/ptz?cmd=%23UPVS' + value + '&res=1').catch(function(){});
+    if (idx >= 0) document.getElementById('speedRange').setAttribute('aria-valuetext', speedSteps[idx].label);
+    return checkedFetch('/cam/ptz?cmd=%23UPVS' + value + '&res=1');
 }
 
 function startSequence(btn) {
@@ -1584,7 +1758,7 @@ function startSequence(btn) {
     if (currentSpeed !== seqSpeed) {
         showSpeedModal(seq, mode, seqSpeed, currentSpeed);
     } else {
-        applySpeed(seqSpeed);
+        localStorage.setItem('presetSpeed', seqSpeed);
         launchSequence(seq, mode, seq.steps);
     }
 }
@@ -1613,11 +1787,11 @@ function showSpeedModal(seq, mode, seqSpeed, currentSpeed) {
         '<button class="speed-modal-btn secondary" id="smKeep">Keep ' + escapeHtml(curLabel) + '</button>' +
         '<button class="speed-modal-btn secondary" id="smScale">Keep ' + escapeHtml(curLabel) + ' &amp; scale times (' + scaleDesc + ')</button>';
 
-    document.getElementById('speedModalOverlay').classList.add('open');
+    document.getElementById('speedModalOverlay').showModal();
 
     document.getElementById('smUseDefault').onclick = function() {
         closeSpeedModal();
-        applySpeed(seqSpeed);
+        localStorage.setItem('presetSpeed', seqSpeed);
         launchSequence(seq, mode, seq.steps);
     };
     document.getElementById('smKeep').onclick = function() {
@@ -1634,7 +1808,7 @@ function showSpeedModal(seq, mode, seqSpeed, currentSpeed) {
 }
 
 function closeSpeedModal() {
-    document.getElementById('speedModalOverlay').classList.remove('open');
+    document.getElementById('speedModalOverlay').close();
 }
 
 function launchSequence(seq, mode, steps) {
@@ -1661,15 +1835,30 @@ function launchSequence(seq, mode, steps) {
     executeStep();
 }
 
-function executeStep() {
+async function executeStep() {
     if (!activeSequence) return;
 
-    const { steps, stepIndex, mode } = activeSequence;
+    const state = activeSequence;
+    const generation = ++sequenceGeneration;
+    const { steps, stepIndex, mode } = state;
     const step = steps[stepIndex];
 
-    // Fire the preset command
-    goToPreset(step.preset);
     updateStatus();
+    document.getElementById('seqNextArea').textContent = 'Requesting preset...';
+    try {
+        await applySpeed(localStorage.getItem('presetSpeed') || '550');
+        if (state !== activeSequence || generation !== sequenceGeneration) return;
+        await goToPreset(step.preset);
+        if (state !== activeSequence || generation !== sequenceGeneration) return;
+    } catch (error) {
+        if (state !== activeSequence || generation !== sequenceGeneration) return;
+        operationStatus('Sequence paused: ' + error.message);
+        document.getElementById('seqCountdown').textContent = 'Paused at this step';
+        const retry = document.createElement('button');
+        retry.textContent = 'Retry this step'; retry.onclick = executeStep;
+        document.getElementById('seqNextArea').replaceChildren(retry);
+        return;
+    }
 
     if (mode === 'semi') {
         // Show next button (or finish)
@@ -1678,7 +1867,7 @@ function executeStep() {
     }
 
     // Auto or Boomerang — schedule next step after delay
-    const delay = step.delay > 0 ? step.delay * 1000 : 500;
+    const delay = stepSeconds(step) * 1000;
 
     // Start countdown display
     if (countdownInterval) clearInterval(countdownInterval);
@@ -1778,7 +1967,7 @@ function jumpToStep(idx) {
 
 function showAdvanceButton() {
     document.getElementById('seqNextArea').innerHTML =
-        '<button class="seq-advance-btn" onclick="manualAdvance()">Skip &#9654;</button>';
+        '<button class="seq-advance-btn" onclick="manualAdvance()">Next now &#9654;</button>';
 }
 
 function manualAdvance() {
@@ -1789,6 +1978,7 @@ function manualAdvance() {
 }
 
 function stopSequence() {
+    sequenceGeneration++;
     if (activeSequence && activeSequence.timer) {
         clearTimeout(activeSequence.timer);
     }
@@ -1826,7 +2016,7 @@ function updateStatus() {
     const progress = document.getElementById('seqStepsProgress');
     progress.innerHTML = '';
     activeSequence.steps.forEach((step, i) => {
-        const pip = document.createElement('span');
+        const pip = document.createElement('button');
         pip.className = 'seq-step-pip';
         pip.textContent = 'P' + step.preset;
         if (i < activeSequence.stepIndex) pip.classList.add('done');
@@ -1851,55 +2041,64 @@ updateStreamModeUI();
 //   Day:   #D60 (aw_ptz) + OSD:B2:0 (aw_cam)
 //   Auto:  #D61 (aw_ptz)  — camera auto-switches based on light
 // Auto sensitivity level: OSD:B7:0 (Low), OSD:B7:1 (Med), OSD:B7:2 (High)
-function setDayNight(mode) {
+async function setDayNight(mode) {
+    try {
     if (mode === 'day') {
-        fetch('/cam/ptz?cmd=%23D60&res=1').catch(function(){});
-        fetch('/cam/cam?cmd=OSD:B2:0&res=1').catch(function(){});
+        await checkedFetch('/cam/ptz?cmd=%23D60&res=1');
+        await checkedFetch('/cam/cam?cmd=OSD:B2:0&res=1');
     } else if (mode === 'night') {
-        fetch('/cam/ptz?cmd=%23D61&res=1').catch(function(){});
-        fetch('/cam/cam?cmd=OSD:B2:0&res=1').catch(function(){});
+        await checkedFetch('/cam/ptz?cmd=%23D61&res=1');
+        await checkedFetch('/cam/cam?cmd=OSD:B2:0&res=1');
     } else if (mode === 'auto') {
-        fetch('/cam/ptz?cmd=%23D61&res=1').catch(function(){});
+        await checkedFetch('/cam/ptz?cmd=%23D61&res=1');
     }
     // Update button state
     var btns = document.querySelectorAll('#dayNightSeg button');
     btns.forEach(function(b) { b.classList.remove('active'); });
     var labels = { day: 0, night: 1, auto: 2 };
     btns[labels[mode]].classList.add('active');
+    btns.forEach((button, i) => button.setAttribute('aria-pressed', String(i === labels[mode])));
     // Show/hide auto sensitivity level
     document.getElementById('dayNightLevelSeg').style.display = mode === 'auto' ? 'flex' : 'none';
     localStorage.setItem('dayNight', mode);
+    operationStatus('');
+    } catch (error) {
+        document.querySelectorAll('#dayNightSeg button').forEach(button => { button.classList.remove('active'); button.removeAttribute('aria-pressed'); });
+        requestError(error);
+    }
 }
-function setDayNightLevel(level) {
-    fetch('/cam/cam?cmd=OSD:B7:' + level + '&res=1').catch(function(){});
+async function setDayNightLevel(level) {
+    try {
+    await checkedFetch('/cam/cam?cmd=OSD:B7:' + level + '&res=1');
     var btns = document.querySelectorAll('#dayNightLevelSeg button');
     btns.forEach(function(b) { b.classList.remove('active'); });
     btns[level].classList.add('active');
     localStorage.setItem('dayNightLevel', level);
+    btns.forEach((button, i) => button.setAttribute('aria-pressed', String(i === level)));
+    operationStatus('');
+    } catch (error) { requestError(error); }
 }
 (function restoreDayNight() {
-    var saved = localStorage.getItem('dayNight');
-    if (saved && saved !== 'day') setDayNight(saved);
-    var level = localStorage.getItem('dayNightLevel');
-    if (level !== null) setDayNightLevel(parseInt(level));
+    document.querySelectorAll('#dayNightSeg button, #dayNightLevelSeg button').forEach(button => button.classList.remove('active'));
 })();
 
 // ------------------------------------------------------------
 // AUTO ADJUST IMAGE (one-shot)
 // ------------------------------------------------------------
-function autoAdjustImage(btn) {
+async function autoAdjustImage(btn) {
     // Trigger one-touch auto focus
-    fetch('/cam/cam?cmd=OSE:69:1&res=1').catch(function(){});
-    // Enable auto iris temporarily
-    fetch('/cam/ptz?cmd=%23D30&res=1').catch(function(){});
-    // Flash feedback on the button
     var orig = btn.textContent;
-    btn.textContent = '\u2713 Adjusting...';
+    btn.textContent = 'Requesting adjustment...';
     btn.disabled = true;
-    setTimeout(function() {
+    try {
+        await checkedFetch('/cam/cam?cmd=OSE:69:1&res=1');
+        await checkedFetch('/cam/ptz?cmd=%23D30&res=1');
+        operationStatus('');
+    } catch (error) { requestError(error); }
+    finally {
         btn.textContent = orig;
         btn.disabled = false;
-    }, 2000);
+    }
 }
 
 // ------------------------------------------------------------
@@ -1909,7 +2108,7 @@ function showCamInfo() {
     var overlay = document.getElementById('camInfoOverlay');
     var body = document.getElementById('camInfoBody');
     body.innerHTML = '<div class="cam-info-loading">Loading\u2026</div>';
-    overlay.classList.add('open');
+    overlay.showModal();
 
     fetch('/cam/status')
         .then(function(r) {
@@ -1927,7 +2126,7 @@ function showCamInfo() {
             }
             var html = '<table>';
             info.forEach(function(row) {
-                html += '<tr><td>' + escapeHtml(row[0]) + '</td><td>' + escapeHtml(row[1]) + '</td></tr>';
+                html += '<tr><th scope="row">' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1]) + '</td></tr>';
             });
             html += '</table>';
             body.innerHTML = html;
@@ -2079,7 +2278,7 @@ function parseCamData(lines) {
 }
 
 function closeCamInfo() {
-    document.getElementById('camInfoOverlay').classList.remove('open');
+    document.getElementById('camInfoOverlay').close();
 }
 
 // ------------------------------------------------------------
@@ -2087,24 +2286,27 @@ function closeCamInfo() {
 // ------------------------------------------------------------
 function captureStill(btn) {
     var orig = btn.innerHTML;
-    btn.innerHTML = '&#128247; Capturing...';
+    btn.setAttribute('aria-busy', 'true');
     btn.disabled = true;
 
-    fetch('capture-image.php', { method: 'POST' })
+    checkedFetch('capture-image.php', { method: 'POST' })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.ok) {
-                btn.innerHTML = '&#10003; Saved ' + data.filename;
+                operationStatus('Capture saved: ' + data.filename);
+                btn.removeAttribute('aria-busy');
                 setTimeout(function() { btn.innerHTML = orig; btn.disabled = false; }, 3000);
             } else {
-                alert('Capture failed: ' + (data.error || 'Unknown error'));
+                operationStatus('Capture failed: ' + (data.error || 'Unknown error') + '. Retry Capture.');
                 btn.innerHTML = orig;
+                btn.removeAttribute('aria-busy');
                 btn.disabled = false;
             }
         })
         .catch(function(err) {
-            alert('Capture failed: ' + err);
+            operationStatus('Capture failed: ' + err.message + ' Verify the gallery before retrying.');
             btn.innerHTML = orig;
+            btn.removeAttribute('aria-busy');
             btn.disabled = false;
         });
 }
@@ -2112,12 +2314,15 @@ function captureStill(btn) {
 // CAPTURES GALLERY
 // ------------------------------------------------------------
 function showGallery() {
+    gallerySelectMode = false;
+    lastSelectedIndex = -1;
+    updateGallerySelectUI();
     var overlay = document.getElementById('galleryOverlay');
     var grid = document.getElementById('galleryGrid');
     grid.innerHTML = '<div class="gallery-empty">Loading&hellip;</div>';
-    overlay.classList.add('open');
+    overlay.showModal();
 
-    fetch('list-captures.php')
+    checkedFetch('list-captures.php')
         .then(function(r) { return r.json(); })
         .then(function(captures) {
             if (captures.length === 0) {
@@ -2126,7 +2331,7 @@ function showGallery() {
             }
             grid.innerHTML = '';
             captures.forEach(function(c) {
-                var item = document.createElement('div');
+                var item = document.createElement('button');
                 item.className = 'gallery-item';
                 item.dataset.filename = c.filename;
                 item.onclick = function(e) {
@@ -2143,6 +2348,7 @@ function showGallery() {
                             item.classList.toggle('selected');
                         }
                         lastSelectedIndex = idx;
+                        document.querySelectorAll('.gallery-item').forEach(el => el.setAttribute('aria-pressed', String(el.classList.contains('selected'))));
                         updateGallerySelCount();
                     } else {
                         window.open(c.path);
@@ -2156,8 +2362,9 @@ function showGallery() {
                 var img = document.createElement('img');
                 img.src = c.path;
                 img.loading = 'lazy';
+                img.alt = '';
 
-                var label = document.createElement('div');
+                var label = document.createElement('span');
                 label.className = 'gallery-label';
                 label.textContent = c.filename.replace('.jpg', '');
 
@@ -2168,15 +2375,22 @@ function showGallery() {
             });
         })
         .catch(function(err) {
-            grid.innerHTML = '<div class="gallery-empty" style="color:var(--stop-bg);">Failed to load captures.</div>';
+            grid.innerHTML = '<div class="gallery-empty">Captures unavailable. Close and reopen to retry.</div>';
         });
 }
 
 function closeGallery() {
-    document.getElementById('galleryOverlay').classList.remove('open');
+    document.getElementById('galleryOverlay').close();
     gallerySelectMode = false;
     updateGallerySelectUI();
 }
+document.addEventListener('close', function(event) {
+    if (event.target.id === 'galleryOverlay') {
+        gallerySelectMode = false;
+        lastSelectedIndex = -1;
+        updateGallerySelectUI();
+    }
+}, true);
 
 var gallerySelectMode = false;
 var lastSelectedIndex = -1;
@@ -2272,8 +2486,8 @@ function downloadSelected() {
 var tutorialStep = 0;
 var tutorialSteps = [
     {
-        title: 'Welcome!',
-        text: 'This tutorial walks you through the camera controller. Click Next to begin, or Skip to exit at any time.',
+        title: 'Camera controls',
+        text: 'Use the real controls while this guide stays open. Presets, sequences and image adjustments send camera commands; the guide does not start them for you. Use moves keyboard focus to the highlighted control. Close exits the guide.',
         selector: '.preview',
         setup: function() {
             closeSettingsDropdown();
@@ -2281,13 +2495,13 @@ var tutorialSteps = [
         }
     },
     {
-        title: 'Live Camera Feed',
-        text: 'This is your live camera view. It shows the current MJPEG stream. You can switch between MJPEG and HLS with the buttons in the header.',
+        title: 'Live preview',
+        text: 'Watch the preview to check framing. Pause preview is in its bottom-left corner and pauses only the display, not the camera or a running sequence. MJPEG and Encoder (HLS) are under Settings, in Preview format.',
         selector: '.preview'
     },
     {
-        title: 'Selecting a Preset',
-        text: 'Tap any preset card to move the camera to that position. Presets are loaded from your camera config file and show thumbnail previews when enabled.',
+        title: 'Recall a preset',
+        text: 'Choose a preset tile to move the camera to its saved position. You can try a tile now and check the preview. A manual recall also stops a running sequence.',
         selector: '#presetGrid',
         setup: function() {
             closeSettingsDropdown();
@@ -2295,64 +2509,80 @@ var tutorialSteps = [
         }
     },
     {
-        title: 'Speed Slider',
-        text: 'Controls how fast the camera moves to a preset. S = slow, F = fast. Drag the slider to adjust.',
-        selector: '.speed-slider',
+        title: 'Recall speed',
+        text: 'Move the Recall speed slider left for slower preset moves or right for faster moves. Arrow keys adjust it too. This changes recall speed, not joystick or zoom speed.',
+        selector: '#speedRange',
         setup: function() { closeSettingsDropdown(); }
     },
     {
-        title: 'Settings Menu',
-        text: 'Tap the gear icon to open settings. It contains dark mode, thumbnail toggles, Day/Night mode, and more.',
+        title: 'Settings',
+        text: 'Choose the gear button to open Settings. The menu scrolls independently and contains Thumbs, Dark, Preview format, Day / Night, and Movement & preset creation.',
         selector: '.settings-btn',
         setup: function() { closeSettingsDropdown(); }
     },
     {
-        title: 'Day / Night Mode',
-        text: 'Switch between Day, Night, or Auto mode for the camera\u2019s IR filter. Use Night mode in low-light situations for a clearer image.',
+        title: 'Preview format',
+        text: 'Choose MJPEG for the camera preview or Encoder (HLS) for the encoder stream. You can switch here while the guide remains open. HLS needs a configured, running encoder.',
+        selector: '#previewFormatSeg',
+        setup: function() { openSettingsDropdown(); }
+    },
+    {
+        title: 'Day / Night',
+        text: 'Day, Night and Auto change the camera image mode, not the page theme. These buttons send real camera commands. Dark changes only the interface appearance.',
         selector: '#dayNightSeg',
         setup: function() { openSettingsDropdown(); }
     },
     {
-        title: 'Sequences Tab',
-        text: 'Switch to the Sequences tab to see pre-defined camera movement sequences (like "Great Entrance").',
-        selector: '.tab-bar',
+        title: 'Sequences',
+        text: 'Choose the Sequences tab to see the sequences configured for this installation. If the list is empty, there is no sequence to try; you can continue the guide without starting one.',
+        selector: '#tab-sequences',
         setup: function() { closeSettingsDropdown(); }
     },
     {
-        title: 'Running a Sequence',
-        text: 'Tap a sequence card to start it. The camera will move through each step automatically with timed dwell periods. Try "Great Entrance" for Sunday services. This page also has Semi Auto with manual advancing and Boomerang modes for more control. NOTE: This page must remain open for the sequence to run.',
+        title: 'Run a sequence',
+        text: 'Use a sequence\u2019s Semi Auto button to try one step at a time. Full Auto advances on timers; Boomerang travels back and forth. The card itself does not start playback. Keep this page open while a sequence runs. If a speed dialog appears, choose the speed there before continuing.',
         selector: '#seqGrid',
-        tipOver: '.preview',
+        focusSelector: '.seq-mode-btn[data-mode="semi"]',
         setup: function() {
             closeSettingsDropdown();
             switchTab('sequences');
         }
     },
     {
-        title: 'Sequence Status',
-        text: 'When a sequence is running, this area shows the current step, countdown timer, and upcoming steps. Use the Loop checkbox to repeat automatically, Skip to advance, or Stop to end the sequence.',
-        selector: '#seqStatus',
+        title: 'Sequence status',
+        text: function() {
+            return activeSequence
+                ? 'This is the running sequence. Semi Auto uses Next, then Finish at the last step. Timed modes use Next now to advance early. Stop sequence ends playback; Loop repeats Full Auto. You can use these controls now.'
+                : 'No sequence is running, so its status panel is hidden. Use Back to try a sequence with Semi Auto, then return here. If no sequences are configured, continue with Next.';
+        },
+        selector: function() { return activeSequence ? '#seqStatus' : '#seqGrid'; },
+        focusSelector: '#seqNextArea button',
         setup: function() {
             closeSettingsDropdown();
             switchTab('sequences');
         }
     },
     {
-        title: 'Capture a Snapshot',
-        text: 'Tap the Capture button in the header to save a high-resolution still image from the camera. Images are stored on the server and viewable in the Gallery.',
-        selector: '.header-right',
+        title: 'Capture',
+        text: 'Choose Capture in the header to save a still image on the server. This is separate from capturing a preset thumbnail.',
+        selector: '#captureStillBtn',
         setup: function() { closeSettingsDropdown(); }
     },
     {
-        title: 'PTZ Control & Presets',
-        text: 'For manual camera movement, zoom, and adding presets, you can continue the tutorial on the PTZ page. Tap "Open PTZ Tutorial" below, or tap Next to skip and finish here.',
+        title: 'Captures',
+        text: 'Choose Captures to view saved still images. Its dialog has its own Close button; closing it returns you to this guide.',
+        selector: '#capturesBtn'
+    },
+    {
+        title: 'Movement & preset creation',
+        text: 'The Settings link opens manual pan, tilt, zoom, focus and preset creation. Use the tutorial link below to continue the guide on that screen, or Next to finish here.',
         selector: '#settingsDropdown a[href="ptz-control.htm"]',
         setup: function() { openSettingsDropdown(); },
         ptzLink: true
     },
     {
-        title: 'You\u2019re All Set!',
-        text: 'That covers the basics. Select presets, adjust settings, run sequences, and use PTZ Control for advanced adjustments. Tap Done to close.',
+        title: 'Guide complete',
+        text: 'Use Presets for saved framing, Sequences for programmed moves, and Movement & preset creation for manual adjustments. Done closes only the guide; it does not stop a running sequence.',
         selector: '.preview',
         setup: function() {
             closeSettingsDropdown();
@@ -2364,24 +2594,43 @@ var tutorialSteps = [
 
 function closeSettingsDropdown() {
     var dd = document.getElementById('settingsDropdown');
-    if (dd) dd.classList.remove('open');
+    if (!dd) return;
+    if (typeof dd.hidePopover === 'function' && dd.matches(':popover-open')) dd.hidePopover();
+    dd.setAttribute('popover', 'auto');
+    dd.classList.remove('open');
+    document.querySelector('.settings-btn').setAttribute('aria-expanded', 'false');
 }
 
 function openSettingsDropdown() {
     var dd = document.getElementById('settingsDropdown');
-    if (dd) dd.classList.add('open');
+    if (!dd) return;
+    dd.setAttribute('popover', tutorialOpen ? 'manual' : 'auto');
+    positionSettingsDropdown();
+    if (typeof dd.showPopover === 'function') dd.showPopover();
+    else dd.classList.add('open');
+    var overlay = document.getElementById('tutorialOverlay');
+    if (tutorialOpen && typeof overlay.showPopover === 'function' && overlay.matches(':popover-open')) {
+        var focus = document.activeElement;
+        overlay.hidePopover(); overlay.showPopover();
+        if (focus && focus.getBoundingClientRect().height) focus.focus({ preventScroll: true });
+    }
+    document.querySelector('.settings-btn').setAttribute('aria-expanded', 'true');
 }
 
 function startTutorial() {
     closeSettingsDropdown();
     tutorialStep = 0;
-    document.getElementById('tutorialOverlay').classList.add('active');
+    openTutorial();
     renderTutorialStep();
+    document.getElementById('tutorialNextBtn').focus({ preventScroll: true });
 }
 
 function endTutorial() {
-    document.getElementById('tutorialOverlay').classList.remove('active');
+    if (!tutorialOpen) return;
+    var focus = tutorialControl();
+    closeTutorial();
     closeSettingsDropdown();
+    (focus && focus.getBoundingClientRect().height ? focus : document.querySelector('.settings-btn')).focus({ preventScroll: true });
 }
 
 function tutorialNav(dir) {
@@ -2395,126 +2644,144 @@ function tutorialNav(dir) {
 function renderTutorialStep() {
     var step = tutorialSteps[tutorialStep];
     if (step.setup) step.setup();
-
-    // Delay to let DOM settle (settings dropdown needs a repaint cycle)
-    requestAnimationFrame(function() { setTimeout(function() {
-        var el = document.querySelector(step.selector);
-        var overlay = document.getElementById('tutorialOverlay');
-        var backdrop = document.getElementById('tutorialBackdrop');
-        var spotlight = document.getElementById('tutorialSpotlight');
-        var tooltip = document.getElementById('tutorialTooltip');
-        var title = document.getElementById('tutorialTitle');
-        var text = document.getElementById('tutorialText');
-        var counter = document.getElementById('tutorialStepCount');
-        var backBtn = document.getElementById('tutorialBackBtn');
-        var nextBtn = document.getElementById('tutorialNextBtn');
-
-        title.textContent = step.title;
-        text.textContent = step.text;
-        counter.textContent = (tutorialStep + 1) + ' / ' + tutorialSteps.length;
-        backBtn.style.display = tutorialStep === 0 ? 'none' : '';
-        nextBtn.textContent = step.last ? 'Done' : 'Next';
-
-        // Add or remove PTZ link button
-        var existingPtzBtn = document.getElementById('tutorialPtzBtn');
-        if (existingPtzBtn) existingPtzBtn.remove();
-        if (step.ptzLink) {
-            var ptzBtn = document.createElement('a');
-            ptzBtn.id = 'tutorialPtzBtn';
-            ptzBtn.href = 'ptz-control.htm?tutorial=1';
-            ptzBtn.textContent = '\uD83C\uDFA5 Open PTZ Tutorial';
-            ptzBtn.style.cssText = 'display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent,#3fa9f5);color:#fff;border-radius:5px;text-decoration:none;font-size:12px;font-weight:600;text-align:center;';
-            text.parentNode.insertBefore(ptzBtn, text.nextSibling);
-        }
-
-        if (el) {
-            var r = el.getBoundingClientRect();
-
-            // If the element has zero size (e.g., dropdown not yet painted), retry once
-            if (r.width === 0 && r.height === 0 && !step._retried) {
-                step._retried = true;
-                setTimeout(function() { renderTutorialStep(); }, 150);
-                return;
-            }
-            step._retried = false;
-            var pad = 6;
-
-            // Position spotlight
-            spotlight.style.display = 'block';
-            spotlight.style.left = (r.left - pad) + 'px';
-            spotlight.style.top = (r.top - pad) + 'px';
-            spotlight.style.width = (r.width + pad * 2) + 'px';
-            spotlight.style.height = (r.height + pad * 2) + 'px';
-
-            // Cut hole in backdrop
-            var cx = r.left - pad;
-            var cy = r.top - pad;
-            var cw = r.width + pad * 2;
-            var ch = r.height + pad * 2;
-            var cr = 6;
-            backdrop.style.clipPath =
-                'polygon(evenodd, ' +
-                '0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ' +
-                (cx + cr) + 'px ' + cy + 'px, ' +
-                cx + 'px ' + (cy + cr) + 'px, ' +
-                cx + 'px ' + (cy + ch - cr) + 'px, ' +
-                (cx + cr) + 'px ' + (cy + ch) + 'px, ' +
-                (cx + cw - cr) + 'px ' + (cy + ch) + 'px, ' +
-                (cx + cw) + 'px ' + (cy + ch - cr) + 'px, ' +
-                (cx + cw) + 'px ' + (cy + cr) + 'px, ' +
-                (cx + cw - cr) + 'px ' + cy + 'px, ' +
-                (cx + cr) + 'px ' + cy + 'px)';
-
-            // Position tooltip: prefer below, fall back to above, clamp to viewport
-            // If step has tipOver, position tooltip over that element instead
-            var tipRef = step.tipOver ? document.querySelector(step.tipOver) : null;
-            var tr = tipRef ? tipRef.getBoundingClientRect() : r;
-
-            tooltip.style.left = '';
-            tooltip.style.top = '';
-            tooltip.style.right = '';
-            tooltip.style.bottom = '';
-            tooltip.style.transform = '';
-
-            var tipW = 320;
-            var tipLeft = Math.max(8, Math.min(tr.left, window.innerWidth - tipW - 8));
-            tooltip.style.left = tipLeft + 'px';
-
-            var spaceBelow = window.innerHeight - tr.bottom - pad;
-            var spaceAbove = tr.top - pad;
-            if (spaceBelow > 160) {
-                tooltip.style.top = (tr.bottom + pad + 12) + 'px';
-            } else if (spaceAbove > 160) {
-                // Place above the element
-                var tipAbove = tr.top - pad - 12;
-                tooltip.style.top = '';
-                tooltip.style.bottom = (window.innerHeight - tipAbove) + 'px';
-            } else {
-                // Neither side has enough room — overlay on the element, clamped to viewport
-                var midY = tr.top + tr.height / 2;
-                var tipTop = Math.max(8, Math.min(midY - 80, window.innerHeight - 200));
-                tooltip.style.top = tipTop + 'px';
-            }
-
-            // Final clamp: ensure tooltip doesn't overflow top or bottom of viewport
-            var tipRect = tooltip.getBoundingClientRect();
-            if (tipRect.top < 8) {
-                tooltip.style.top = '8px';
-                tooltip.style.bottom = '';
-            } else if (tipRect.bottom > window.innerHeight - 8) {
-                tooltip.style.top = '';
-                tooltip.style.bottom = '8px';
-            }
-        } else {
-            // No target element — center the tooltip
-            spotlight.style.display = 'none';
-            backdrop.style.clipPath = '';
-            tooltip.style.left = '50%';
-            tooltip.style.top = '50%';
-            tooltip.style.transform = 'translate(-50%, -50%)';
-        }
-    }, 50); });
+    document.getElementById('tutorialTitle').textContent = step.title;
+    document.getElementById('tutorialStepCount').textContent = (tutorialStep + 1) + ' / ' + tutorialSteps.length;
+    document.getElementById('tutorialBackBtn').disabled = tutorialStep === 0;
+    document.getElementById('tutorialNextBtn').textContent = step.last ? 'Done' : 'Next';
+    document.getElementById('tutorialPtzBtn').hidden = !step.ptzLink;
+    document.querySelector('.tutorial-copy').scrollTop = 0;
+    positionTutorial();
+    requestAnimationFrame(function() {
+        if (!tutorialOpen) return;
+        var target = tutorialTarget();
+        if (target && !target.closest('header')) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        scheduleTutorialPosition();
+    });
 }
+
+var tutorialOpen = false, tutorialFrame = 0, tutorialObserver, tutorialResize, tutorialAnchor, tutorialAnchorValue, tutorialAnchorPriority;
+function tutorialTarget() {
+    var selector = tutorialSteps[tutorialStep].selector;
+    return document.querySelector(typeof selector === 'function' ? selector() : selector);
+}
+function tutorialVisibleRect(element) {
+    var r = element.getBoundingClientRect(), viewport = window.visualViewport;
+    var left = Math.max(r.left, viewport ? viewport.offsetLeft : 0);
+    var top = Math.max(r.top, viewport ? viewport.offsetTop : 0);
+    var right = Math.min(r.right, viewport ? viewport.offsetLeft + viewport.width : innerWidth);
+    var bottom = Math.min(r.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+    for (var parent = element.parentElement; parent; parent = parent.parentElement) {
+        var style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+        if (/auto|scroll|hidden|clip/.test(style.overflowX)) { left = Math.max(left, box.left + parent.clientLeft); right = Math.min(right, box.left + parent.clientLeft + parent.clientWidth); }
+        if (/auto|scroll|hidden|clip/.test(style.overflowY)) { top = Math.max(top, box.top + parent.clientTop); bottom = Math.min(bottom, box.top + parent.clientTop + parent.clientHeight); }
+    }
+    return { left: left, top: top, right: right, bottom: bottom };
+}
+function tutorialControl() {
+    var target = tutorialTarget();
+    if (!target) return null;
+    var selector = tutorialSteps[tutorialStep].focusSelector;
+    var controls = selector ? target.querySelectorAll(selector) : [target, ...target.querySelectorAll('button, input, select, a[href]')];
+    return [...controls].find(function(el) { return el.matches('button, input, select, a[href]') && !el.disabled && el.getBoundingClientRect().height && !el.closest('[hidden]'); });
+}
+function useTutorialControl() {
+    var control = tutorialControl();
+    if (control) { control.focus(); control.scrollIntoView({ block: 'nearest', behavior: 'instant' }); scheduleTutorialPosition(); }
+}
+function toggleTutorialDetails() {
+    var open = document.getElementById('tutorialTooltip').classList.toggle('details-open');
+    document.getElementById('tutorialDetailsBtn').setAttribute('aria-expanded', String(open));
+    positionTutorial();
+}
+function scheduleTutorialPosition() {
+    if (tutorialOpen && !tutorialFrame) tutorialFrame = requestAnimationFrame(function() { tutorialFrame = 0; positionTutorial(); });
+}
+function releaseTutorialAnchor() {
+    if (tutorialAnchor) {
+        if (tutorialAnchorValue) tutorialAnchor.style.setProperty('anchor-name', tutorialAnchorValue, tutorialAnchorPriority);
+        else tutorialAnchor.style.removeProperty('anchor-name');
+        if (tutorialResize) tutorialResize.unobserve(tutorialAnchor);
+    }
+    tutorialAnchor = null;
+}
+function positionTutorial() {
+    if (!tutorialOpen) return;
+    var overlay = document.getElementById('tutorialOverlay'), tooltip = document.getElementById('tutorialTooltip');
+    var suspended = !!document.querySelector('dialog[open]');
+    overlay.classList.toggle('suspended', suspended);
+    var viewport = window.visualViewport;
+    var occlusion = viewport ? Math.max(0, innerHeight - viewport.offsetTop - viewport.height) : 0;
+    tooltip.style.bottom = 'calc(env(safe-area-inset-bottom) + ' + occlusion + 'px)';
+    tooltip.style.maxHeight = (viewport ? viewport.height : innerHeight) * .4 + 'px';
+    var step = tutorialSteps[tutorialStep], text = typeof step.text === 'function' ? step.text() : step.text;
+    if (document.getElementById('tutorialText').textContent !== text) document.getElementById('tutorialText').textContent = text;
+    document.getElementById('tutorialSpacer').style.setProperty('--tutorial-space', suspended ? '0px' : Math.ceil(tooltip.getBoundingClientRect().height + occlusion) + 'px');
+    if (settingsIsOpen()) positionSettingsDropdown();
+    var target = tutorialTarget(), spotlight = document.getElementById('tutorialSpotlight');
+    document.getElementById('tutorialUseBtn').disabled = !tutorialControl();
+    if (target !== tutorialAnchor) {
+        releaseTutorialAnchor();
+        if (target) {
+            tutorialAnchor = target;
+            tutorialAnchorValue = target.style.getPropertyValue('anchor-name');
+            tutorialAnchorPriority = target.style.getPropertyPriority('anchor-name');
+            target.style.setProperty('anchor-name', '--camera-tour-target');
+            tutorialResize.observe(target);
+            if (target.closest('.content-area, #settingsDropdown')) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+    }
+    var r = target ? tutorialVisibleRect(target) : null;
+    var hidden = !r || r.right <= r.left || r.bottom <= r.top || suspended;
+    if (spotlight.hidden !== hidden) spotlight.hidden = hidden;
+    if (spotlight.hidden) return;
+    var full = target.getBoundingClientRect();
+    var complete = Math.abs(full.left - r.left) < 1 && Math.abs(full.top - r.top) < 1 && Math.abs(full.right - r.right) < 1 && Math.abs(full.bottom - r.bottom) < 1;
+    // Top-layer menus and clipped targets need visible viewport coordinates.
+    spotlight.classList.toggle('native-anchor', !target.closest('[popover]') && complete);
+    spotlight.style.borderRadius = complete ? getComputedStyle(target).borderRadius : '0';
+    spotlight.style.setProperty('--tour-left', r.left + 'px');
+    spotlight.style.setProperty('--tour-top', r.top + 'px');
+    spotlight.style.setProperty('--tour-width', r.right - r.left + 'px');
+    spotlight.style.setProperty('--tour-height', r.bottom - r.top + 'px');
+}
+function openTutorial() {
+    if (tutorialOpen) return;
+    tutorialOpen = true;
+    document.body.classList.add('tutorial-active');
+    var overlay = document.getElementById('tutorialOverlay');
+    overlay.classList.add('active');
+    if (typeof overlay.showPopover === 'function') overlay.showPopover();
+    tutorialResize = new ResizeObserver(scheduleTutorialPosition);
+    tutorialResize.observe(document.querySelector('main'));
+    tutorialResize.observe(document.getElementById('tutorialTooltip'));
+    tutorialObserver = new MutationObserver(scheduleTutorialPosition);
+    tutorialObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
+    document.addEventListener('scroll', scheduleTutorialPosition, true);
+    window.addEventListener('resize', scheduleTutorialPosition);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleTutorialPosition);
+        window.visualViewport.addEventListener('scroll', scheduleTutorialPosition);
+    }
+}
+function closeTutorial() {
+    tutorialOpen = false;
+    cancelAnimationFrame(tutorialFrame); tutorialFrame = 0;
+    tutorialObserver.disconnect(); releaseTutorialAnchor(); tutorialResize.disconnect();
+    document.removeEventListener('scroll', scheduleTutorialPosition, true);
+    window.removeEventListener('resize', scheduleTutorialPosition);
+    if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', scheduleTutorialPosition);
+        window.visualViewport.removeEventListener('scroll', scheduleTutorialPosition);
+    }
+    var overlay = document.getElementById('tutorialOverlay');
+    if (typeof overlay.hidePopover === 'function' && overlay.matches(':popover-open')) overlay.hidePopover();
+    overlay.classList.remove('active', 'suspended');
+    document.body.classList.remove('tutorial-active');
+    document.getElementById('tutorialSpacer').style.removeProperty('--tutorial-space');
+}
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && tutorialOpen && !document.querySelector('dialog[open]')) { event.preventDefault(); endTutorial(); }
+});
 
 // Auto-resume tutorial at final step if returning from PTZ tutorial
 (function() {
@@ -2523,7 +2790,7 @@ function renderTutorialStep() {
         history.replaceState(null, '', window.location.pathname);
         function resumeTutorial() {
             tutorialStep = tutorialSteps.length - 1;
-            document.getElementById('tutorialOverlay').classList.add('active');
+            openTutorial();
             renderTutorialStep();
         }
         if (document.readyState === 'loading') {
@@ -2535,26 +2802,27 @@ function renderTutorialStep() {
 })();
 </script>
 
-<div class="speed-modal-overlay" id="speedModalOverlay" onclick="if(event.target===this)closeSpeedModal()">
+<dialog class="speed-modal-overlay" id="speedModalOverlay" aria-labelledby="speedModalTitle">
     <div class="speed-modal">
         <h3 id="speedModalTitle"></h3>
         <p id="speedModalMsg"></p>
         <div class="speed-modal-btns" id="speedModalBtns"></div>
+        <button class="speed-modal-btn secondary" onclick="closeSpeedModal()">Cancel</button>
     </div>
-</div>
+</dialog>
 
-<div class="cam-info-overlay" id="camInfoOverlay" onclick="if(event.target===this)closeCamInfo()">
+<dialog class="cam-info-overlay" id="camInfoOverlay" aria-labelledby="camInfoTitle">
     <div class="cam-info-modal">
-        <h3>Camera Info</h3>
+        <h3 id="camInfoTitle">Camera information</h3>
         <div id="camInfoBody"><div class="cam-info-loading">Loading&hellip;</div></div>
         <button class="cam-info-close" onclick="closeCamInfo()">Close</button>
     </div>
-</div>
+</dialog>
 
-<div class="gallery-overlay" id="galleryOverlay" onclick="if(event.target===this)closeGallery()">
+<dialog class="gallery-overlay" id="galleryOverlay" aria-labelledby="galleryTitle">
     <div class="gallery-modal">
         <div class="gallery-header">
-            <h3>&#128444; Captures</h3>
+            <h3 id="galleryTitle">Captures</h3>
             <div style="display:flex; gap:6px;">
                 <button id="gallerySelectBtn" onclick="toggleGallerySelect()" style="padding:4px 10px;">Select</button>
                 <button onclick="closeGallery()" style="padding:4px 10px;">Close</button>
@@ -2565,21 +2833,25 @@ function renderTutorialStep() {
             <span class="gallery-sel-count" id="gallerySelCount">0 selected</span>
             <button id="galleryDownloadBtn" onclick="downloadSelected()" disabled>&#128229; Download</button>
         </div>
-    </div>
+    </dialog>
 </div>
 
 <!-- TUTORIAL OVERLAY -->
-<div class="tutorial-overlay" id="tutorialOverlay">
-    <div class="tutorial-backdrop" id="tutorialBackdrop"></div>
-    <div class="tutorial-spotlight" id="tutorialSpotlight"></div>
+<div id="tutorialSpacer" aria-hidden="true"></div>
+<div class="tutorial-overlay" id="tutorialOverlay" popover="manual" role="dialog" aria-labelledby="tutorialTitle" aria-describedby="tutorialText">
+    <div class="tutorial-spotlight" id="tutorialSpotlight" aria-hidden="true" hidden></div>
     <div class="tutorial-tooltip" id="tutorialTooltip">
-        <h4 id="tutorialTitle"></h4>
-        <p id="tutorialText"></p>
+        <div class="tutorial-heading"><h2 id="tutorialTitle"></h2><span class="tutorial-step-count" id="tutorialStepCount"></span></div>
+        <div class="tutorial-copy" id="tutorialCopy">
+            <p id="tutorialText"></p>
+            <a id="tutorialPtzBtn" href="ptz-control.htm?tutorial=1" hidden>Movement &amp; preset creation tutorial</a>
+        </div>
         <div class="tutorial-nav">
-            <span class="tutorial-step-count" id="tutorialStepCount"></span>
             <button class="tutorial-back" id="tutorialBackBtn" onclick="tutorialNav(-1)">Back</button>
             <button class="tutorial-next" id="tutorialNextBtn" onclick="tutorialNav(1)">Next</button>
-            <button class="tutorial-skip" onclick="endTutorial()">Skip</button>
+            <button id="tutorialUseBtn" onclick="useTutorialControl()" aria-label="Use highlighted control">Use</button>
+            <button class="tutorial-details" id="tutorialDetailsBtn" onclick="toggleTutorialDetails()" aria-expanded="false" aria-controls="tutorialCopy">Details</button>
+            <button onclick="endTutorial()" aria-label="Close tutorial">Close</button>
         </div>
     </div>
 </div>

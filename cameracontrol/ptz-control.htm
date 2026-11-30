@@ -2,23 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>PTZ Control &amp; Preset Setup</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movement &amp; preset creation</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <style>
     :root {
         --bg: #f5f5f5;
         --fg: #222;
         --panel: white;
-        --accent: #0078d4;
+        --accent: #005fa3;
         --accent-hover: #005fa3;
-        --header-bg: #0078d4;
+        --header-bg: #005fa3;
         --header-fg: white;
         --card-shadow: 0 2px 6px rgba(0,0,0,0.15);
-        --meta-fg: #777;
+        --meta-fg: #595959;
         --thumb-switch-bg: #aaa;
-        --stop-bg: #d64045;
+        --stop-bg: #b33438;
         --stop-hover: #b33438;
-        --success-bg: #28a745;
+        --success-bg: #18632e;
         --slider-track: #ccc;
     }
     body.dark {
@@ -30,7 +32,7 @@
         --header-bg: #1b1b1b;
         --header-fg: #eee;
         --card-shadow: 0 2px 4px rgba(0,0,0,0.6);
-        --meta-fg: #888;
+        --meta-fg: #b5bbc3;
         --thumb-switch-bg: #444;
         --stop-bg: #5a1a1d;
         --stop-hover: #7a2428;
@@ -108,7 +110,7 @@
         box-shadow: var(--card-shadow);
         padding: 14px;
     }
-    .ctrl-section h3 {
+    .ctrl-section h2 {
         margin: 0 0 10px;
         font-size: 14px;
         color: var(--accent);
@@ -327,16 +329,6 @@
     .toast.visible { opacity: 1; }
     .toast.error { background: var(--stop-bg); }
 
-    /* Mobile portrait */
-    @media (max-width: 700px) {
-        .main-layout { flex-direction: column; }
-        .preview-col { flex: 0 0 auto; height: 35vh; }
-    }
-    /* Mobile landscape */
-    @media (max-width: 1024px) and (orientation: landscape) {
-        .preview-col { flex: 0 0 40%; }
-    }
-
     /* === TUTORIAL WALKTHROUGH === */
     .tutorial-overlay {
         display: none;
@@ -346,157 +338,249 @@
         pointer-events: none;
     }
     .tutorial-overlay.active { display: block; }
-    .tutorial-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.55);
-        z-index: 9001;
-        pointer-events: auto;
-        transition: clip-path 0.3s ease;
-    }
     .tutorial-tooltip {
         position: fixed;
         z-index: 9003;
+        inset: auto 0 env(safe-area-inset-bottom);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 8px;
         background: var(--panel);
-        border: 2px solid var(--accent);
-        border-radius: 10px;
-        padding: 16px 18px;
-        max-width: 320px;
-        width: max-content;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        border: 0;
+        border-top: 1px solid var(--meta-fg);
+        border-radius: 0;
+        padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+        max-height: 40dvh;
+        width: 100%;
         pointer-events: auto;
         color: var(--fg);
     }
-    .tutorial-tooltip h4 {
-        margin: 0 0 6px;
-        font-size: 14px;
-        color: var(--accent);
+    .tutorial-tooltip h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.25;
     }
+    .tutorial-heading { display: flex; align-items: baseline; gap: 8px; }
+    .tutorial-heading h2 { flex: 1; min-width: 0; }
+    .tutorial-copy { min-height: 0; overflow: auto; overscroll-behavior: contain; }
     .tutorial-tooltip p {
-        margin: 0 0 12px;
-        font-size: 12px;
+        margin: 0;
+        font-size: 14px;
         line-height: 1.5;
-        color: var(--fg);
     }
     .tutorial-nav {
         display: flex;
         align-items: center;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 4px;
+        min-height: 44px;
     }
     .tutorial-nav button {
-        padding: 6px 14px;
-        font-size: 12px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 4px 8px;
+        font-size: 14px;
         font-weight: 600;
-        border: none;
+        border: 1px solid var(--meta-fg);
         border-radius: 4px;
         cursor: pointer;
+        background: var(--panel);
+        color: var(--fg);
+        line-height: 1.25;
     }
-    .tutorial-next {
-        background: var(--accent);
-        color: #fff;
-    }
-    .tutorial-next:hover { opacity: 0.85; }
-    .tutorial-back {
-        background: #444;
-        color: #ccc;
-    }
-    .tutorial-back:hover { background: #555; }
-    .tutorial-skip {
-        margin-left: auto;
-        background: transparent;
-        color: #888;
-        text-decoration: underline;
-        padding: 6px 8px;
-    }
+    .tutorial-nav .tutorial-next { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    body:not(.dark) .tutorial-nav .tutorial-next { color: white; }
+    .tutorial-details { display: none; }
     .tutorial-step-count {
-        font-size: 11px;
-        color: #888;
-        margin-right: auto;
+        font-size: 14px;
+        color: var(--meta-fg);
+        white-space: nowrap;
     }
     .tutorial-spotlight {
         position: fixed;
         z-index: 9002;
-        border-radius: 6px;
-        box-shadow: 0 0 0 4px var(--accent), 0 0 16px rgba(63,169,245,0.3);
+        top: var(--tour-top);
+        left: var(--tour-left);
+        width: var(--tour-width);
+        height: var(--tour-height);
+        outline: 3px solid var(--accent);
+        outline-offset: 0;
+        border-radius: 4px;
         pointer-events: none;
-        transition: all 0.3s ease;
+    }
+    #tutorialSpacer { flex: none; height: var(--tutorial-space, 0px); }
+    .tutorial-overlay.suspended { visibility: hidden; }
+    @supports (top: anchor(top)) and (width: anchor-size(width)) {
+        .tutorial-spotlight.native-anchor { position-anchor: --camera-tour-target; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); }
+    }
+    @media (max-height: 480px) {
+        .tutorial-tooltip { padding-block: 4px; gap: 4px; }
+        .tutorial-tooltip h2 { font-size: 14px; }
+        .tutorial-copy { display: none; }
+        .tutorial-tooltip.details-open .tutorial-copy { display: block; }
+        .tutorial-details { display: inline-block; }
+    }
+    :root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; }
+    body { height: auto; min-height: 100svh; overflow: auto; font-size: 16px; line-height: 1.5; }
+    body.dark { color-scheme: dark; }
+    button, input, select { font: inherit; }
+    button, select, input { min-height: 48px; }
+    :where(button, a, input, select):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    header { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header a { opacity: 1; font-size: 16px; }
+    body { display: flex; height: 100dvh; min-height: 0; overflow: visible; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    [hidden] { display: none !important; }
+    .main-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 16px; overflow: visible; align-items: stretch; }
+    .preview-col { position: relative; height: 100%; min-width: 0; min-height: 0; }
+    .preview-col img { display: block; flex: 1; min-height: 0; height: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+    .preview-col .preview-toggle { position: absolute; left: 8px; bottom: 8px; z-index: 1; display: grid; place-items: center; width: 44px; min-height: 44px; min-width: 44px; margin: 0; padding: 4px; border: 1px solid var(--meta-fg); border-radius: 4px; background: var(--panel); color: var(--fg); font-size: 24px; line-height: 1.25; }
+    .preview-toggle > span { pointer-events: none; }
+    .controls-col { overflow: auto; overscroll-behavior: contain; scroll-padding: 8px; min-width: 0; min-height: 0; padding: 0; gap: 16px; }
+    .ctrl-section { box-shadow: none; padding: 16px; border: 1px solid var(--meta-fg); }
+    .ctrl-section h2 { font-size: 18px; }
+    .movement-mode { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0 0 16px; }
+    .movement-mode legend { font-size: 14px; margin-bottom: 8px; }
+    .movement-mode label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; border: 1px solid var(--meta-fg); border-radius: 4px; }
+    .movement-mode input { min-height: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .movement-mode label:has(:checked) { background: var(--bg); }
+    .joystick-wrap { flex-direction: column; gap: 8px; }
+    .joystick, body.dark .joystick { width: 192px; height: 192px; padding: 0; border: 1px solid var(--meta-fg); -webkit-user-select: none; user-select: none; }
+    .joystick-crosshair.h { left: 0; }
+    .joystick-crosshair.v { top: 0; }
+    .movement-help { margin: 12px 0 0; font-size: 14px; color: var(--meta-fg); }
+    .slider-row { flex-wrap: wrap; }
+    .slider-row label { color: var(--meta-fg); font-size: 14px; }
+    .slider-row input[type="range"] { height: 48px; outline: revert; }
+    .save-row { flex-wrap: wrap; }
+    .save-row input, .save-row select { min-width: 0; width: 100%; font-size: 16px; }
+    .save-actions { flex-wrap: wrap; }
+    .btn, .focus-btns button { font-size: 14px; min-height: 48px; }
+    body.dark .focus-btns button, body.dark .btn-primary { color: var(--bg); }
+    body.dark .focus-btns button.active-toggle { color: var(--fg); }
+    .toast { position: static; display: none; flex: none; margin: 0; transform: none; font-size: 14px; max-width: none; }
+    .toast.visible { display: block; }
+    .direction-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 320px; margin: 16px auto 0; }
+    .direction-pad button, .joystick-wrap > button:not(.joystick), .preview-col button { background: var(--panel); color: var(--fg); border: 1px solid var(--meta-fg); border-radius: 4px; }
+    .tutorial-overlay { padding: 0; border: 0; width: 100%; max-width: none; height: 100%; max-height: none; color: var(--fg); background: transparent; }
+    @supports selector(:popover-open) { .tutorial-overlay:popover-open { display: block; } }
+    @media (max-width: 1024px) {
+        header { padding: 0 8px; min-height: 44px; flex-wrap: nowrap; gap: 8px; }
+        header h1 { flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; }
+        header a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+        .main-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, min(40dvh, calc((100dvw - 16px) * 9 / 16))) minmax(0, 1fr); gap: 8px; padding: 8px; }
+        .tutorial-active .main-layout { grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
+        .save-preview { flex-wrap: wrap; }
+    }
+    @media (min-width: 560px) and (max-width: 1024px) and (orientation: landscape) {
+        .main-layout { grid-template-columns: minmax(0, 2fr) minmax(240px, 3fr); grid-template-rows: minmax(0, 1fr); }
+        .tutorial-active .main-layout { grid-template-rows: minmax(0, 1fr); }
+    }
+    @media (max-width: 559px) and (max-height: 480px) {
+        .preview-col .preview-toggle { left: 4px; bottom: 4px; width: 32px; min-width: 24px; min-height: 24px; padding: 0 4px; font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) {
+        * { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+        .tutorial-overlay, .tutorial-spotlight { background-color: transparent !important; }
+        .tutorial-spotlight { outline-color: Highlight; }
+        button, input, select { border: 1px solid ButtonText; }
+        a { color: LinkText !important; }
+        :focus-visible, [aria-pressed="true"] { outline: 3px solid Highlight; }
     }
 </style>
 </head>
 <body>
 
 <header>
-    <h2>PTZ Control &amp; Preset Setup</h2>
+    <h1>Camera 1 movement and presets</h1>
     <a href="index.htm">&larr; Back to Presets</a>
 </header>
 
-<div class="main-layout">
+<main class="main-layout">
     <div class="preview-col">
-        <img id="liveFeed" src="/mjpeg" crossorigin="anonymous">
+        <img id="liveFeed" src="/mjpeg" crossorigin="anonymous" alt="Camera 1 live preview">
+        <button class="preview-toggle" onclick="togglePtzPreview(this)" aria-pressed="false" aria-label="Pause preview" title="Pause preview"><span aria-hidden="true">&#9208;&#65039;</span></button>
         <canvas id="captureCanvas"></canvas>
     </div>
-
     <div class="controls-col">
-        <!-- Pan/Tilt Joystick -->
+        <div class="toast" id="toast" role="status"></div>
         <div class="ctrl-section">
-            <h3>Pan / Tilt</h3>
-            <div class="joystick-wrap">
-                <div class="joystick" id="joystick">
-                    <div class="joystick-crosshair h"></div>
-                    <div class="joystick-crosshair v"></div>
-                    <div class="joystick-knob" id="joystickKnob"></div>
-                </div>
+            <h2>Pan / Tilt</h2>
+            <fieldset class="movement-mode">
+                <legend>Movement style</legend>
+                <label><input type="radio" name="movementMode" value="buttons" onchange="setMovementMode(this.value)">Buttons</label>
+                <label><input type="radio" name="movementMode" value="joystick" checked onchange="setMovementMode(this.value)">Joystick</label>
+            </fieldset>
+            <div class="joystick-wrap" id="joystickControls">
+                <button type="button" class="joystick" id="joystick" aria-label="Pan and tilt joystick" aria-describedby="movementHelp">
+                    <span class="joystick-crosshair h" aria-hidden="true"></span>
+                    <span class="joystick-crosshair v" aria-hidden="true"></span>
+                    <span class="joystick-knob" id="joystickKnob" aria-hidden="true"></span>
+                </button>
+                <button type="button" onclick="stopMovement(true).catch(showRequestError)">Stop movement</button>
             </div>
+            <div class="direction-pad" id="directionControls" hidden>
+                <button data-pan="25" data-tilt="75">Up left</button>
+                <button data-pan="50" data-tilt="75">Up</button>
+                <button data-pan="75" data-tilt="75">Up right</button>
+                <button data-pan="25" data-tilt="50">Left</button>
+                <button onclick="stopMovement(true).catch(showRequestError)">Stop movement</button>
+                <button data-pan="75" data-tilt="50">Right</button>
+                <button data-pan="25" data-tilt="25">Down left</button>
+                <button data-pan="50" data-tilt="25">Down</button>
+                <button data-pan="75" data-tilt="25">Down right</button>
+            </div>
+            <p class="movement-help" id="movementHelp">Drag or hold arrow keys to move. Release to stop; Enter stops movement.</p>
         </div>
 
         <!-- Zoom -->
         <div class="ctrl-section">
-            <h3>Zoom</h3>
+            <h2>Zoom</h2>
             <div class="slider-row">
-                <label>Wide</label>
+                <label for="zoomSlider">Zoom: wide / tele</label>
                 <input type="range" id="zoomSlider" min="-49" max="49" value="0"
                        oninput="onZoomDrag(this.value)" onchange="onZoomRelease()">
-                <label style="text-align:right;">Tele</label>
             </div>
         </div>
 
         <!-- Focus -->
         <div class="ctrl-section">
-            <h3>Focus</h3>
+            <h2>Focus</h2>
             <div class="slider-row">
-                <label>Near</label>
+                <label for="focusSlider">Focus: near / far</label>
                 <input type="range" id="focusSlider" min="-49" max="49" value="0"
                        oninput="onFocusDrag(this.value)" onchange="onFocusRelease()">
-                <label style="text-align:right;">Far</label>
             </div>
             <div class="focus-btns">
-                <button id="afBtn" onclick="toggleAutoFocus()">Auto Focus: ?</button>
-                <button onclick="triggerOTAF()">One-Touch AF</button>
+                <button id="afBtn" onclick="toggleAutoFocus()">Autofocus: unknown</button>
+                <button id="focusOnceBtn" onclick="triggerOTAF()">Focus once</button>
             </div>
         </div>
 
         <!-- Save Preset -->
         <div class="ctrl-section">
-            <h3>Save New Preset</h3>
+            <h2>Save new preset</h2>
             <div class="save-section">
                 <div class="save-row">
-                    <label>Number</label>
+                    <label for="presetNum">Preset number</label>
                     <select id="presetNum" onchange="onPresetSelect(this)">
                         <option value="" disabled selected>Loading…</option>
                     </select>
                 </div>
                 <div class="save-row">
-                    <label>Name</label>
-                    <input type="text" id="presetName" placeholder="e.g. Choir Loft" maxlength="60">
+                    <label for="presetName">Preset name</label>
+                    <input type="text" id="presetName" placeholder="e.g. Choir loft" maxlength="60" required aria-describedby="saveError">
                 </div>
                 <div class="save-preview">
                     <div class="save-thumb" id="thumbPreview">
-                        <img id="thumbImg" style="display:none;">
+                        <img id="thumbImg" style="display:none;" alt="Captured preset thumbnail">
                     </div>
                     <div class="save-actions">
-                        <button class="btn btn-primary" onclick="captureThumb()">&#128247; Capture Thumbnail</button>
-                        <button class="btn btn-success" onclick="savePreset()">&#128190; Save Preset</button>
+                        <button id="captureThumbBtn" class="btn btn-primary" onclick="captureThumb()">Capture thumbnail</button>
+                        <button id="saveBtn" class="btn btn-success" onclick="savePreset()" disabled>Save preset</button>
                     </div>
+                    <p id="saveError" role="alert"></p>
                 </div>
                 <div style="font-size:11px; color:var(--meta-fg);">
                     Saves camera position, captures thumbnail from MJPEG, and updates presets.json.
@@ -505,13 +589,116 @@
             </div>
         </div>
     </div>
-</div>
-
-<div class="toast" id="toast"></div>
+</main>
 
 <script>
 // Restore dark mode preference
 if (localStorage.getItem('darkMode') === '1') document.body.classList.add('dark');
+let motionActive = false;
+let motionQueue = Promise.resolve();
+let motionGeneration = 0;
+let motionPending = null;
+let motionSending = false;
+let previewPaused = false;
+let cancelPanTiltGesture = function() {};
+function setMovementMode(mode, restoring = false) {
+    if (!restoring) stopMovement().catch(showRequestError);
+    const buttons = mode === 'buttons';
+    document.getElementById('joystickControls').hidden = buttons;
+    document.getElementById('directionControls').hidden = !buttons;
+    document.querySelectorAll('[name="movementMode"]').forEach(input => { input.checked = input.value === (buttons ? 'buttons' : 'joystick'); });
+    document.getElementById('movementHelp').textContent = buttons
+        ? 'Hold a direction to move. Release to stop.'
+        : 'Drag or hold arrow keys to move. Release to stop; Enter stops movement.';
+    localStorage.setItem('cameracontrol-movementMode', buttons ? 'buttons' : 'joystick');
+}
+setMovementMode(localStorage.getItem('cameracontrol-movementMode') || 'joystick', true);
+async function cameraRequest(url, options = {}) {
+    const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Camera request failed (HTTP ' + response.status + '). Verify camera state before retrying.');
+    return response;
+}
+function showRequestError(error) { showToast(error.message || 'Request failed. Verify camera state before retrying.', true); }
+function queueMotion(task) {
+    const result = motionQueue.catch(function() {}).then(task);
+    motionQueue = result;
+    return result;
+}
+function moveCommand(cmd) {
+    motionActive = true;
+    motionPending = cmd;
+    if (motionSending) return;
+    motionSending = true;
+    const generation = motionGeneration;
+    queueMotion(async function() {
+        while (motionPending && generation === motionGeneration) {
+            const next = motionPending;
+            motionPending = null;
+            await cameraRequest('/cam/ptz?cmd=%23' + next + '&res=1');
+        }
+    }).catch(function(error) {
+        return stopMovement(true).then(function() { showRequestError(error); }, showRequestError);
+    }).finally(function() {
+        motionSending = false;
+        if (motionPending) moveCommand(motionPending);
+    });
+}
+function stopMovement(force) {
+    cancelPanTiltGesture();
+    motionGeneration++;
+    motionPending = null;
+    document.getElementById('zoomSlider').value = 0;
+    document.getElementById('focusSlider').value = 0;
+    document.getElementById('joystickKnob').style.left = '50%';
+    document.getElementById('joystickKnob').style.top = '50%';
+    if (!motionActive && !force) return Promise.resolve();
+    motionActive = true;
+    return queueMotion(async function() {
+        const results = await Promise.allSettled(['PTS5050', 'Z50', 'F50'].map(cmd => cameraRequest('/cam/ptz?cmd=%23' + cmd + '&res=1')));
+        const failed = results.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
+        if (!motionPending) motionActive = false;
+        showToast('');
+    });
+}
+function togglePtzPreview(button) {
+    previewPaused = !previewPaused;
+    const label = previewPaused ? 'Resume preview' : 'Pause preview';
+    button.innerHTML = '<span aria-hidden="true">' + (previewPaused ? '&#9654;&#65039;' : '&#9208;&#65039;') + '</span>';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.setAttribute('aria-pressed', String(previewPaused));
+    if (previewPaused) document.getElementById('liveFeed').removeAttribute('src');
+    else document.getElementById('liveFeed').src = '/mjpeg?t=' + Date.now();
+}
+let previewRotationFrame = 0;
+function refreshPtzPreview() {
+    stopMovement().catch(showRequestError);
+    if (previewPaused || document.hidden) return;
+    document.getElementById('liveFeed').removeAttribute('src');
+    cancelAnimationFrame(previewRotationFrame);
+    previewRotationFrame = requestAnimationFrame(() => {
+        previewRotationFrame = requestAnimationFrame(() => {
+            if (!previewPaused && !document.hidden) document.getElementById('liveFeed').src = '/mjpeg?t=' + Date.now();
+        });
+    });
+}
+if (screen.orientation) screen.orientation.addEventListener('change', refreshPtzPreview);
+else window.addEventListener('orientationchange', refreshPtzPreview);
+window.addEventListener('blur', function() { stopMovement().catch(showRequestError); });
+document.querySelector('.controls-col').addEventListener('scroll', function() {
+    if (motionActive) stopMovement().catch(showRequestError);
+}, { passive: true });
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+        stopMovement().catch(showRequestError);
+        document.getElementById('liveFeed').removeAttribute('src');
+    } else if (!previewPaused) document.getElementById('liveFeed').src = '/mjpeg?t=' + Date.now();
+});
+window.addEventListener('pagehide', function() {
+    if (!motionActive) return;
+    for (const cmd of ['PTS5050', 'Z50', 'F50']) fetch('/cam/ptz?cmd=%23' + cmd + '&res=1', { keepalive: true }).catch(function() {});
+});
 
 // ============================================================
 // EXISTING PRESETS (overwrite protection)
@@ -519,15 +706,16 @@ if (localStorage.getItem('darkMode') === '1') document.body.classList.add('dark'
 var existingPresets = {}; // keyed by number
 (function loadExistingPresets() {
     fetch('presets.json', { cache: 'no-store' })
-        .then(function(r) { return r.json(); })
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function(presets) {
             presets.forEach(function(p) {
                 existingPresets[p.number] = p.label;
             });
             buildPresetDropdown();
+            document.getElementById('saveBtn').disabled = false;
         })
         .catch(function() {
-            buildPresetDropdown();
+            document.getElementById('saveError').textContent = 'Could not load existing presets. Reload before saving to avoid overwriting an unknown preset.';
         });
 })();
 
@@ -539,10 +727,10 @@ function buildPresetDropdown() {
         var opt = document.createElement('option');
         opt.value = i;
         if (existingPresets[i]) {
-            opt.textContent = i + ' \u2014 ' + existingPresets[i] + ' (in use)';
+            opt.textContent = i + '. ' + existingPresets[i] + ' (in use)';
             opt.className = 'in-use';
         } else {
-            opt.textContent = i + ' \u2014 available';
+            opt.textContent = i + '. available';
             opt.className = 'available';
             if (!firstAvailable) firstAvailable = i;
         }
@@ -557,8 +745,9 @@ function onPresetSelect(sel) {
         document.getElementById('presetName').value = existingPresets[num];
         if (confirm('Preset ' + num + ' ("' + existingPresets[num] + '") already exists.\n\nGo to this preset?')) {
             var cmdIdx = (num - 1).toString().padStart(2, '0');
-            fetch('/cam/ptz?cmd=%23R' + cmdIdx + '&res=1').catch(function(){});
-            showToast('Moving to preset ' + num + ': ' + existingPresets[num]);
+            cameraRequest('/cam/ptz?cmd=%23R' + cmdIdx + '&res=1')
+                .then(function() { showToast(''); })
+                .catch(showRequestError);
         }
     }
 }
@@ -570,8 +759,18 @@ function onPresetSelect(sel) {
     var joy = document.getElementById('joystick');
     var knob = document.getElementById('joystickKnob');
     var active = false;
-    var sendInterval = null;
+    var activePointer = null;
+    var heldKeys = new Set();
     var lastPan = 50, lastTilt = 50;
+    cancelPanTiltGesture = function() {
+        const pointer = activePointer;
+        active = false;
+        activePointer = null;
+        heldKeys.clear();
+        knob.style.left = '50%'; knob.style.top = '50%';
+        lastPan = 50; lastTilt = 50;
+        if (pointer !== null && joy.hasPointerCapture(pointer)) joy.releasePointerCapture(pointer);
+    };
 
     function getRelative(e) {
         var rect = joy.getBoundingClientRect();
@@ -608,11 +807,11 @@ function onPresetSelect(sel) {
         lastTilt = tilt;
         var p = pan < 10 ? '0' + pan : '' + pan;
         var t = tilt < 10 ? '0' + tilt : '' + tilt;
-        fetch('/cam/ptz?cmd=%23PTS' + p + t + '&res=1').catch(function(){});
+        moveCommand('PTS' + p + t);
     }
 
     function onMove(e) {
-        if (!active) return;
+        if (!active || e.pointerId !== activePointer) return;
         e.preventDefault();
         var rel = getRelative(e);
         updateKnob(rel.x, rel.y);
@@ -621,26 +820,64 @@ function onPresetSelect(sel) {
     }
 
     function onStart(e) {
+        activePointer = e.pointerId;
+        lastPan = 50;
+        lastTilt = 50;
         active = true;
         onMove(e);
     }
 
     function onEnd() {
-        active = false;
-        updateKnob(0, 0);
-        // Stop movement
-        sendPTS(50, 50);
-        lastPan = 50;
-        lastTilt = 50;
+        if (!active) return;
+        stopMovement().catch(showRequestError);
     }
 
-    joy.addEventListener('mousedown', onStart);
-    joy.addEventListener('touchstart', onStart, { passive: false });
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('touchmove', onMove, { passive: false });
-    document.addEventListener('mouseup', onEnd);
-    document.addEventListener('touchend', onEnd);
+    joy.addEventListener('pointerdown', function(e) {
+        if (e.button !== 0 || activePointer !== null) return;
+        joy.setPointerCapture(e.pointerId); onStart(e);
+    });
+    joy.addEventListener('pointermove', onMove);
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) joy.addEventListener(event, function(e) {
+        if (e.pointerId === activePointer) onEnd();
+    });
+    function keyboardMove() {
+        const x = (Number(heldKeys.has('ArrowRight')) - Number(heldKeys.has('ArrowLeft'))) / 2;
+        const y = (Number(heldKeys.has('ArrowDown')) - Number(heldKeys.has('ArrowUp'))) / 2;
+        updateKnob(x, y);
+        const pt = mapPanTilt(x, y);
+        sendPTS(pt.pan, pt.tilt);
+    }
+    joy.addEventListener('keydown', function(e) {
+        if (['Enter', ' '].includes(e.key) && e.repeat) e.preventDefault();
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        if (activePointer !== null) return;
+        if (e.repeat && !heldKeys.has(e.key)) return;
+        active = true;
+        heldKeys.add(e.key);
+        keyboardMove();
+    });
+    joy.addEventListener('keyup', function(e) {
+        if (!heldKeys.has(e.key)) return;
+        e.preventDefault();
+        heldKeys.delete(e.key);
+        if (heldKeys.size) keyboardMove(); else onEnd();
+    });
+    joy.addEventListener('click', function(e) { if (e.detail === 0) stopMovement(true).catch(showRequestError); });
+    joy.addEventListener('blur', function() { stopMovement().catch(showRequestError); });
 })();
+document.querySelectorAll('[data-pan]').forEach(function(button) {
+    function start() { moveCommand('PTS' + button.dataset.pan + button.dataset.tilt); }
+    button.addEventListener('pointerdown', function(e) { if (e.button === 0) { button.setPointerCapture(e.pointerId); start(); } });
+    button.addEventListener('keydown', function(e) { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) start(); } });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) button.addEventListener(event, function() { stopMovement().catch(showRequestError); });
+    button.addEventListener('keyup', function(e) { if ([' ', 'Enter'].includes(e.key)) stopMovement().catch(showRequestError); });
+});
+for (const id of ['zoomSlider', 'focusSlider']) {
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture', 'keyup', 'blur']) {
+        document.getElementById(id).addEventListener(event, function() { stopMovement().catch(showRequestError); });
+    }
+}
 
 // ============================================================
 // ZOOM
@@ -650,11 +887,10 @@ function onZoomDrag(val) {
     var cmd = 50 + val;
     cmd = Math.max(1, Math.min(99, cmd));
     var s = cmd < 10 ? '0' + cmd : '' + cmd;
-    fetch('/cam/ptz?cmd=%23Z' + s + '&res=1').catch(function(){});
+    moveCommand('Z' + s);
 }
 function onZoomRelease() {
-    document.getElementById('zoomSlider').value = 0;
-    fetch('/cam/ptz?cmd=%23Z50&res=1').catch(function(){});
+    stopMovement().catch(showRequestError);
 }
 
 // ============================================================
@@ -667,45 +903,50 @@ function onFocusDrag(val) {
     var cmd = 50 + val;
     cmd = Math.max(1, Math.min(99, cmd));
     var s = cmd < 10 ? '0' + cmd : '' + cmd;
-    fetch('/cam/ptz?cmd=%23F' + s + '&res=1').catch(function(){});
+    moveCommand('F' + s);
 }
 function onFocusRelease() {
-    document.getElementById('focusSlider').value = 0;
-    fetch('/cam/ptz?cmd=%23F50&res=1').catch(function(){});
+    stopMovement().catch(showRequestError);
 }
 
 function toggleAutoFocus() {
+    var button = document.getElementById('afBtn');
+    button.disabled = true;
     var newState = autoFocusState === true ? false : true;
     var cmd = newState ? 'D11' : 'D10';
-    fetch('/cam/ptz?cmd=%23' + cmd + '&res=1')
-        .then(function() {
-            autoFocusState = newState;
+    cameraRequest('/cam/ptz?cmd=%23' + cmd + '&res=1')
+        .then(async function(response) {
+            const text = await response.text();
+            autoFocusState = text.includes('d11') ? true : text.includes('d10') ? false : null;
             updateAFButton();
+            showToast('');
         })
-        .catch(function(){});
+        .catch(function(error) { autoFocusState = null; updateAFButton(); showRequestError(error); })
+        .finally(function() { button.disabled = false; });
 }
 
 function updateAFButton() {
     var btn = document.getElementById('afBtn');
     if (autoFocusState === true) {
-        btn.textContent = 'Auto Focus: ON';
+        btn.textContent = 'Autofocus: on';
         btn.classList.add('active-toggle');
     } else if (autoFocusState === false) {
-        btn.textContent = 'Auto Focus: OFF';
+        btn.textContent = 'Autofocus: off';
         btn.classList.remove('active-toggle');
     } else {
-        btn.textContent = 'Auto Focus: ?';
+        btn.textContent = 'Autofocus: unknown';
         btn.classList.remove('active-toggle');
     }
+    if (autoFocusState !== null) btn.setAttribute('aria-pressed', String(autoFocusState));
+    else btn.removeAttribute('aria-pressed');
 }
 
 function triggerOTAF() {
-    fetch('/cam/cam?cmd=OSE:69:1&res=1').catch(function(){});
-    showToast('One-Touch Auto Focus triggered');
+    cameraRequest('/cam/cam?cmd=OSE:69:1&res=1').then(function() { showToast(''); }).catch(showRequestError);
 }
 
 // Try to read initial AF state from camera
-fetch('/cam/status')
+cameraRequest('/cam/status')
     .then(function(r) { return r.text(); })
     .then(function(text) {
         if (text.indexOf('OAF:1') !== -1) { autoFocusState = true; updateAFButton(); }
@@ -749,7 +990,9 @@ function captureThumb() {
 // ============================================================
 // SAVE PRESET
 // ============================================================
-function savePreset() {
+async function savePreset() {
+    const button = document.getElementById('saveBtn');
+    if (button.disabled) return;
     var num = parseInt(document.getElementById('presetNum').value);
     var name = document.getElementById('presetName').value.trim();
 
@@ -758,9 +1001,13 @@ function savePreset() {
         return;
     }
     if (!name) {
-        showToast('Please enter a preset name', true);
+        document.getElementById('saveError').textContent = 'Enter a preset name before saving.';
+        document.getElementById('presetName').setAttribute('aria-invalid', 'true');
+        document.getElementById('presetName').focus();
         return;
     }
+    document.getElementById('presetName').removeAttribute('aria-invalid');
+    document.getElementById('saveError').textContent = '';
 
     var overwriting = !!existingPresets[num];
     if (overwriting) {
@@ -771,7 +1018,8 @@ function savePreset() {
 
     // Send save-position command to camera (0-indexed)
     var cmdIdx = (num - 1).toString().padStart(2, '0');
-    fetch('/cam/ptz?cmd=%23M' + cmdIdx + '&res=1').catch(function(){});
+    button.disabled = true;
+    let positionAccepted = false;
 
     // Build form data for server save
     var fd = new FormData();
@@ -782,22 +1030,27 @@ function savePreset() {
         fd.append('thumbnail', capturedBlob, 'preset' + num + '.jpg');
     }
 
-    fetch('save-preset.php', { method: 'POST', body: fd })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
+    try {
+        await stopMovement();
+        await cameraRequest('/cam/ptz?cmd=%23M' + cmdIdx + '&res=1');
+        positionAccepted = true;
+        const response = await fetch('save-preset.php', { method: 'POST', body: fd, signal: AbortSignal.timeout(10000) });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Preset metadata save failed.');
             if (data.ok) {
-                showToast('Preset ' + num + ' saved: ' + name);
+                showToast('Preset metadata saved; camera store request accepted. Verify preset ' + num + ': ' + name);
                 existingPresets[num] = name;
                 buildPresetDropdown(); // refresh dropdown
+                document.getElementById('presetNum').value = num;
                 capturedBlob = null;
-            } else {
-                showToast('Server error: ' + (data.error || 'unknown'), true);
             }
-        })
-        .catch(function() {
-            // Server might not have PHP; save camera position anyway
-            showToast('Camera position saved. Server update failed (save-preset.php may not be available).', true);
-        });
+    } catch (error) {
+        const message = positionAccepted
+            ? 'Camera store request accepted, but metadata failed: ' + error.message + ' Verify the camera preset before retrying; your inputs are retained.'
+            : 'Camera store was not confirmed. Metadata was not changed. ' + error.message;
+        document.getElementById('saveError').textContent = message;
+        showToast(message, true);
+    } finally { button.disabled = false; }
 }
 
 // ============================================================
@@ -806,11 +1059,8 @@ function savePreset() {
 function showToast(msg, isError) {
     var toast = document.getElementById('toast');
     toast.textContent = msg;
-    toast.className = 'toast visible' + (isError ? ' error' : '');
+    toast.className = 'toast' + (msg ? ' visible' : '') + (isError ? ' error' : '');
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(function() {
-        toast.className = 'toast';
-    }, 3000);
 }
 
 // ============================================================
@@ -819,61 +1069,91 @@ function showToast(msg, isError) {
 var tutorialStep = 0;
 var ptzTutorialSteps = [
     {
-        title: 'PTZ Controls',
-        text: 'Welcome to the PTZ Control page. Here you can manually move the camera, adjust zoom and focus, and save new presets. Let\u2019s walk through each section.',
+        title: 'Movement & preset creation',
+        text: 'This screen controls pan, tilt, zoom and focus, and saves presets. The guide stays open while you use the controls. Movement and Save preset affect the real camera; nothing is started or saved by the guide.',
         selector: '.preview-col'
     },
     {
-        title: 'Pan & Tilt Joystick',
-        text: 'Drag the joystick to pan and tilt the camera in real time. The further you drag from center, the faster the camera moves. Release to stop.',
-        selector: '#joystick',
-        setup: function() { scrollToCtrl(0); }
+        title: 'Movement style',
+        text: 'Choose Buttons or Joystick. Only the selected controls are shown. Switching styles stops active movement. Try the selector now; the next outline follows your chosen style.',
+        selector: '.movement-mode',
     },
     {
-        title: 'Zoom Control',
-        text: 'Drag the slider to zoom in (Tele) or out (Wide). The slider springs back to center when released, stopping the zoom.',
+        title: 'Pan / Tilt',
+        text: function() {
+            return document.querySelector('[name="movementMode"]:checked').value === 'buttons'
+                ? 'Hold a directional button to move; release to stop. Stop movement stops all axes. You can use the buttons while this guide remains open.'
+                : 'Drag the joystick to move; release to stop. With keyboard focus on the joystick, hold an arrow key to move; release or press Enter to stop. Stop movement also stops all axes.';
+        },
+        selector: function() { return document.getElementById('joystickControls').hidden ? '#directionControls' : '#joystick'; }
+    },
+    {
+        title: 'Zoom: wide / tele',
+        text: 'Move the slider left toward wide or right toward tele. Release to stop; it returns to the center. Arrow keys work too. Check the framing in the pinned preview.',
         selector: '#zoomSlider',
-        setup: function() { scrollToCtrl(1); }
     },
     {
-        title: 'Focus Control',
-        text: 'Adjust focus manually with the slider, or use Auto Focus to let the camera handle it. One-Touch AF does a single focus adjustment.',
+        title: 'Focus: near / far',
+        text: 'Move the slider left toward near or right toward far. Release to stop; it returns to the center. This is manual focus, separate from the Autofocus button below.',
         selector: '#focusSlider',
-        setup: function() { scrollToCtrl(2); }
     },
     {
-        title: 'Saving a Preset',
-        text: 'Once you\u2019ve positioned the camera, pick a preset number, give it a name, capture a thumbnail, and tap Save. The preset will be available on the main controller page.',
-        selector: '.save-section',
-        setup: function() { scrollToCtrl(3); }
+        title: 'Autofocus',
+        text: 'Autofocus toggles continuous automatic focus. Its label reports on, off, or unknown. Unknown means the page has not confirmed the current camera setting.',
+        selector: '#afBtn'
     },
     {
-        title: 'Back to Main Controller',
-        text: 'That\u2019s it for PTZ controls! Tap "Finish" to return to the main page and complete the tutorial.',
+        title: 'Focus once',
+        text: 'Choose Focus once for a single automatic focus adjustment. This is the same control previously called One-Touch AF in the tutorial.',
+        selector: '#focusOnceBtn'
+    },
+    {
+        title: 'Preset number',
+        text: 'First frame the camera, then choose a Preset number. Selecting an occupied number offers to recall its existing position. Choose an unused number to preserve existing presets; saving an occupied one requires overwrite confirmation.',
+        selector: '#presetNum'
+    },
+    {
+        title: 'Preset name',
+        text: 'Enter the name that should appear on the preset tile. You can fill this field now. The guide does not save your input automatically.',
+        selector: '#presetName'
+    },
+    {
+        title: 'Capture thumbnail',
+        text: 'Choose Capture thumbnail to take a tile image from the MJPEG preview. This alone does not save the preset or change its stored position.',
+        selector: '#captureThumbBtn'
+    },
+    {
+        title: 'Save preset',
+        text: 'Save preset stores the current camera position and sends the name and captured thumbnail to the server. Only choose it if you intend to create or replace this preset. Check any save error before retrying; Next does not save.',
+        selector: '#saveBtn'
+    },
+    {
+        title: 'Back to Presets',
+        text: 'Finish returns to the Presets screen and completes the guide. Close leaves you on this screen. Neither action saves a preset.',
         selector: 'header a',
         last: true
     }
 ];
 
-function scrollToCtrl(index) {
-    var sections = document.querySelectorAll('.ctrl-section');
-    if (sections[index]) sections[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
 function startPtzTutorial() {
     tutorialStep = 0;
-    document.getElementById('tutorialOverlay').classList.add('active');
+    openTutorial();
     renderPtzTutorialStep();
+    document.getElementById('tutorialNextBtn').focus({ preventScroll: true });
 }
 
 function endPtzTutorial(goBack) {
-    document.getElementById('tutorialOverlay').classList.remove('active');
+    if (!tutorialOpen) return;
+    stopMovement().catch(showRequestError);
+    var focus = tutorialControl();
+    closeTutorial();
     if (goBack) {
         window.location.href = 'index.htm?tutorial=finish';
-    }
+    } else (focus || document.querySelector('header a')).focus({ preventScroll: true });
 }
 
 function ptzTutorialNav(dir) {
+    stopMovement().catch(showRequestError);
     var next = tutorialStep + dir;
     if (next < 0) return;
     if (next >= ptzTutorialSteps.length) { endPtzTutorial(true); return; }
@@ -883,95 +1163,141 @@ function ptzTutorialNav(dir) {
 
 function renderPtzTutorialStep() {
     var step = ptzTutorialSteps[tutorialStep];
-    if (step.setup) step.setup();
-
-    requestAnimationFrame(function() { setTimeout(function() {
-        var el = document.querySelector(step.selector);
-        var backdrop = document.getElementById('tutorialBackdrop');
-        var spotlight = document.getElementById('tutorialSpotlight');
-        var tooltip = document.getElementById('tutorialTooltip');
-        var title = document.getElementById('tutorialTitle');
-        var text = document.getElementById('tutorialText');
-        var counter = document.getElementById('tutorialStepCount');
-        var backBtn = document.getElementById('tutorialBackBtn');
-        var nextBtn = document.getElementById('tutorialNextBtn');
-
-        title.textContent = step.title;
-        text.textContent = step.text;
-        counter.textContent = (tutorialStep + 1) + ' / ' + ptzTutorialSteps.length;
-        backBtn.style.display = tutorialStep === 0 ? 'none' : '';
-        nextBtn.textContent = step.last ? 'Finish' : 'Next';
-
-        if (el) {
-            var r = el.getBoundingClientRect();
-            if (r.width === 0 && r.height === 0 && !step._retried) {
-                step._retried = true;
-                setTimeout(function() { renderPtzTutorialStep(); }, 150);
-                return;
-            }
-            step._retried = false;
-            var pad = 6;
-
-            spotlight.style.display = 'block';
-            spotlight.style.left = (r.left - pad) + 'px';
-            spotlight.style.top = (r.top - pad) + 'px';
-            spotlight.style.width = (r.width + pad * 2) + 'px';
-            spotlight.style.height = (r.height + pad * 2) + 'px';
-
-            var cx = r.left - pad, cy = r.top - pad;
-            var cw = r.width + pad * 2, ch = r.height + pad * 2, cr = 6;
-            backdrop.style.clipPath =
-                'polygon(evenodd, ' +
-                '0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ' +
-                (cx + cr) + 'px ' + cy + 'px, ' +
-                cx + 'px ' + (cy + cr) + 'px, ' +
-                cx + 'px ' + (cy + ch - cr) + 'px, ' +
-                (cx + cr) + 'px ' + (cy + ch) + 'px, ' +
-                (cx + cw - cr) + 'px ' + (cy + ch) + 'px, ' +
-                (cx + cw) + 'px ' + (cy + ch - cr) + 'px, ' +
-                (cx + cw) + 'px ' + (cy + cr) + 'px, ' +
-                (cx + cw - cr) + 'px ' + cy + 'px, ' +
-                (cx + cr) + 'px ' + cy + 'px)';
-
-            tooltip.style.left = '';
-            tooltip.style.top = '';
-            tooltip.style.right = '';
-            tooltip.style.bottom = '';
-            tooltip.style.transform = '';
-
-            var tipW = 320;
-            var tipLeft = Math.max(8, Math.min(r.left, window.innerWidth - tipW - 8));
-            tooltip.style.left = tipLeft + 'px';
-
-            var spaceBelow = window.innerHeight - r.bottom - pad;
-            var spaceAbove = r.top - pad;
-            if (spaceBelow > 160) {
-                tooltip.style.top = (r.bottom + pad + 12) + 'px';
-            } else if (spaceAbove > 160) {
-                tooltip.style.top = '';
-                tooltip.style.bottom = (window.innerHeight - r.top + pad + 12) + 'px';
-            } else {
-                var midY = r.top + r.height / 2;
-                tooltip.style.top = Math.max(8, Math.min(midY - 80, window.innerHeight - 200)) + 'px';
-            }
-
-            var tipRect = tooltip.getBoundingClientRect();
-            if (tipRect.top < 8) {
-                tooltip.style.top = '8px';
-                tooltip.style.bottom = '';
-            } else if (tipRect.bottom > window.innerHeight - 8) {
-                tooltip.style.top = '';
-                tooltip.style.bottom = '8px';
-            }
-        } else {
-            spotlight.style.display = 'none';
-            backdrop.style.clipPath = '';
-            tooltip.style.left = '50%';
-            tooltip.style.top = '50%';
-            tooltip.style.transform = 'translate(-50%, -50%)';
-        }
-    }, 50); });
+    document.getElementById('tutorialTitle').textContent = step.title;
+    document.getElementById('tutorialStepCount').textContent = (tutorialStep + 1) + ' / ' + ptzTutorialSteps.length;
+    document.getElementById('tutorialBackBtn').disabled = tutorialStep === 0;
+    document.getElementById('tutorialNextBtn').textContent = step.last ? 'Finish' : 'Next';
+    document.querySelector('.tutorial-copy').scrollTop = 0;
+    positionTutorial();
+    requestAnimationFrame(function() {
+        if (!tutorialOpen) return;
+        var target = tutorialTarget();
+        if (target && !target.closest('header')) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        scheduleTutorialPosition();
+    });
 }
+
+var tutorialOpen = false, tutorialFrame = 0, tutorialObserver, tutorialResize, tutorialAnchor, tutorialAnchorValue, tutorialAnchorPriority;
+function tutorialTarget() {
+    var selector = ptzTutorialSteps[tutorialStep].selector;
+    return document.querySelector(typeof selector === 'function' ? selector() : selector);
+}
+function tutorialVisibleRect(element) {
+    var r = element.getBoundingClientRect(), viewport = window.visualViewport;
+    var left = Math.max(r.left, viewport ? viewport.offsetLeft : 0);
+    var top = Math.max(r.top, viewport ? viewport.offsetTop : 0);
+    var right = Math.min(r.right, viewport ? viewport.offsetLeft + viewport.width : innerWidth);
+    var bottom = Math.min(r.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+    for (var parent = element.parentElement; parent; parent = parent.parentElement) {
+        var style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+        if (/auto|scroll|hidden|clip/.test(style.overflowX)) { left = Math.max(left, box.left + parent.clientLeft); right = Math.min(right, box.left + parent.clientLeft + parent.clientWidth); }
+        if (/auto|scroll|hidden|clip/.test(style.overflowY)) { top = Math.max(top, box.top + parent.clientTop); bottom = Math.min(bottom, box.top + parent.clientTop + parent.clientHeight); }
+    }
+    return { left: left, top: top, right: right, bottom: bottom };
+}
+function tutorialControl() {
+    var target = tutorialTarget();
+    if (!target) return null;
+    return [target, ...target.querySelectorAll('button, input, select, a[href]')].find(function(el) {
+        return el.matches('button, input, select, a[href]') && !el.disabled && el.getBoundingClientRect().height && !el.closest('[hidden]');
+    });
+}
+function useTutorialControl() {
+    var control = tutorialControl();
+    if (control) { control.focus(); control.scrollIntoView({ block: 'nearest', behavior: 'instant' }); scheduleTutorialPosition(); }
+}
+function toggleTutorialDetails() {
+    var open = document.getElementById('tutorialTooltip').classList.toggle('details-open');
+    document.getElementById('tutorialDetailsBtn').setAttribute('aria-expanded', String(open));
+    positionTutorial();
+}
+function scheduleTutorialPosition() {
+    if (tutorialOpen && !tutorialFrame) tutorialFrame = requestAnimationFrame(function() { tutorialFrame = 0; positionTutorial(); });
+}
+function releaseTutorialAnchor() {
+    if (tutorialAnchor) {
+        if (tutorialAnchorValue) tutorialAnchor.style.setProperty('anchor-name', tutorialAnchorValue, tutorialAnchorPriority);
+        else tutorialAnchor.style.removeProperty('anchor-name');
+        if (tutorialResize) tutorialResize.unobserve(tutorialAnchor);
+    }
+    tutorialAnchor = null;
+}
+function positionTutorial() {
+    if (!tutorialOpen) return;
+    var overlay = document.getElementById('tutorialOverlay'), tooltip = document.getElementById('tutorialTooltip');
+    var suspended = !!document.querySelector('dialog[open]');
+    overlay.classList.toggle('suspended', suspended);
+    var viewport = window.visualViewport;
+    var occlusion = viewport ? Math.max(0, innerHeight - viewport.offsetTop - viewport.height) : 0;
+    tooltip.style.bottom = 'calc(env(safe-area-inset-bottom) + ' + occlusion + 'px)';
+    tooltip.style.maxHeight = (viewport ? viewport.height : innerHeight) * .4 + 'px';
+    var step = ptzTutorialSteps[tutorialStep], text = typeof step.text === 'function' ? step.text() : step.text;
+    if (document.getElementById('tutorialText').textContent !== text) document.getElementById('tutorialText').textContent = text;
+    document.getElementById('tutorialSpacer').style.setProperty('--tutorial-space', suspended ? '0px' : Math.ceil(tooltip.getBoundingClientRect().height + occlusion) + 'px');
+    var target = tutorialTarget(), spotlight = document.getElementById('tutorialSpotlight');
+    document.getElementById('tutorialUseBtn').disabled = !tutorialControl();
+    if (target !== tutorialAnchor) {
+        releaseTutorialAnchor();
+        if (target) {
+            tutorialAnchor = target;
+            tutorialAnchorValue = target.style.getPropertyValue('anchor-name');
+            tutorialAnchorPriority = target.style.getPropertyPriority('anchor-name');
+            target.style.setProperty('anchor-name', '--camera-tour-target');
+            tutorialResize.observe(target);
+            if (target.closest('.controls-col')) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+    }
+    var r = target ? tutorialVisibleRect(target) : null;
+    var hidden = !r || r.right <= r.left || r.bottom <= r.top || suspended;
+    if (spotlight.hidden !== hidden) spotlight.hidden = hidden;
+    if (spotlight.hidden) return;
+    var full = target.getBoundingClientRect();
+    var complete = Math.abs(full.left - r.left) < 1 && Math.abs(full.top - r.top) < 1 && Math.abs(full.right - r.right) < 1 && Math.abs(full.bottom - r.bottom) < 1;
+    spotlight.classList.toggle('native-anchor', complete);
+    spotlight.style.borderRadius = complete ? getComputedStyle(target).borderRadius : '0';
+    spotlight.style.setProperty('--tour-left', r.left + 'px');
+    spotlight.style.setProperty('--tour-top', r.top + 'px');
+    spotlight.style.setProperty('--tour-width', r.right - r.left + 'px');
+    spotlight.style.setProperty('--tour-height', r.bottom - r.top + 'px');
+}
+function openTutorial() {
+    if (tutorialOpen) return;
+    tutorialOpen = true;
+    document.body.classList.add('tutorial-active');
+    var overlay = document.getElementById('tutorialOverlay');
+    overlay.classList.add('active');
+    if (typeof overlay.showPopover === 'function') overlay.showPopover();
+    tutorialResize = new ResizeObserver(scheduleTutorialPosition);
+    tutorialResize.observe(document.querySelector('main'));
+    tutorialResize.observe(document.getElementById('tutorialTooltip'));
+    tutorialObserver = new MutationObserver(scheduleTutorialPosition);
+    tutorialObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
+    document.addEventListener('scroll', scheduleTutorialPosition, true);
+    window.addEventListener('resize', scheduleTutorialPosition);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleTutorialPosition);
+        window.visualViewport.addEventListener('scroll', scheduleTutorialPosition);
+    }
+}
+function closeTutorial() {
+    tutorialOpen = false;
+    cancelAnimationFrame(tutorialFrame); tutorialFrame = 0;
+    tutorialObserver.disconnect(); releaseTutorialAnchor(); tutorialResize.disconnect();
+    document.removeEventListener('scroll', scheduleTutorialPosition, true);
+    window.removeEventListener('resize', scheduleTutorialPosition);
+    if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', scheduleTutorialPosition);
+        window.visualViewport.removeEventListener('scroll', scheduleTutorialPosition);
+    }
+    var overlay = document.getElementById('tutorialOverlay');
+    if (typeof overlay.hidePopover === 'function' && overlay.matches(':popover-open')) overlay.hidePopover();
+    overlay.classList.remove('active', 'suspended');
+    document.body.classList.remove('tutorial-active');
+    document.getElementById('tutorialSpacer').style.removeProperty('--tutorial-space');
+}
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && tutorialOpen && !document.querySelector('dialog[open]')) { event.preventDefault(); endPtzTutorial(false); }
+});
 
 // Auto-start if arriving from main page tutorial
 (function() {
@@ -987,17 +1313,18 @@ function renderPtzTutorialStep() {
 })();
 </script>
 
-<div class="tutorial-overlay" id="tutorialOverlay">
-    <div class="tutorial-backdrop" id="tutorialBackdrop"></div>
-    <div class="tutorial-spotlight" id="tutorialSpotlight"></div>
+<div id="tutorialSpacer" aria-hidden="true"></div>
+<div class="tutorial-overlay" id="tutorialOverlay" popover="manual" role="dialog" aria-labelledby="tutorialTitle" aria-describedby="tutorialText">
+    <div class="tutorial-spotlight" id="tutorialSpotlight" aria-hidden="true" hidden></div>
     <div class="tutorial-tooltip" id="tutorialTooltip">
-        <h4 id="tutorialTitle"></h4>
-        <p id="tutorialText"></p>
+        <div class="tutorial-heading"><h2 id="tutorialTitle"></h2><span class="tutorial-step-count" id="tutorialStepCount"></span></div>
+        <div class="tutorial-copy" id="tutorialCopy"><p id="tutorialText"></p></div>
         <div class="tutorial-nav">
-            <span class="tutorial-step-count" id="tutorialStepCount"></span>
             <button class="tutorial-back" id="tutorialBackBtn" onclick="ptzTutorialNav(-1)">Back</button>
             <button class="tutorial-next" id="tutorialNextBtn" onclick="ptzTutorialNav(1)">Next</button>
-            <button class="tutorial-skip" onclick="endPtzTutorial(false)">Skip</button>
+            <button id="tutorialUseBtn" onclick="useTutorialControl()" aria-label="Use highlighted control">Use</button>
+            <button class="tutorial-details" id="tutorialDetailsBtn" onclick="toggleTutorialDetails()" aria-expanded="false" aria-controls="tutorialCopy">Details</button>
+            <button onclick="endPtzTutorial(false)" aria-label="Close tutorial">Close</button>
         </div>
     </div>
 </div>
